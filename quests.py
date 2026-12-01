@@ -534,24 +534,29 @@ class QuestCatalog:
             return "\n".join(lines)
         item_id = ids[0]
         matches = []
+        total_amount = 0
         for key, row in self.items.items():
             rewards = []
             for reward in row.get('rewards', {}).get('other', []):
                 choice = 'choices' in reward
+                amounts = []
                 for entry in reward['choices'] if choice else [reward]:
                     if entry.get('category') == 'equipment' and entry.get('id') == item_id:
+                        amounts.append(entry.get('amount', 1))
                         label = "선택 보상" if choice else "확정 보상"
                         detail = f"{entry.get('amount', 1)}개"
                         if entry.get('stars'):
                             detail += f" · ★{entry['stars']}"
                         rewards.append(f"  {label}: {detail}")
+                if amounts and not row.get('unavailable'):
+                    total_amount += max(amounts) if choice else sum(amounts)
             if rewards:
                 matches.append((row, rewards))
         name = self.equipment.items[item_id]['name']
         if not matches:
             return f"[장비 보상 임무 · {name}]\n등록된 임무 보상에서 찾지 못했습니다."
         matches.sort(key=lambda pair: (bool(pair[0].get('unavailable')), natural_code(pair[0]['wiki_id'])))
-        lines = [f"[장비 보상 임무 · {name}]", f"총 {len(matches)}개" + (" · 종료 임무 포함" if any(r.get('unavailable') for r, _ in matches) else "")]
+        lines = [f"[장비 보상 임무 · {name}]", f"획득가능 갯수 : 총 {total_amount}개"]
         for row, rewards in matches:
             tags = FREQUENCY[row['frequency']]
             if row.get('limited') and tags != '기간한정':
@@ -559,6 +564,8 @@ class QuestCatalog:
             if row.get('unavailable'):
                 tags += '/종료'
             lines.extend(['', f"· {row['wiki_id']} | {clean(row['name_ko'])} ({tags})", *rewards])
+        if any(not r.get('unavailable') and r['frequency'] != 'onetime' for r, _ in matches):
+            lines.extend(['', '※ 반복 임무는 각 1회 보상 기준'])
         lines.extend(['', '상세 조회: !임무 임무코드'])
         if len('\n'.join(lines)) > 1800:
             lines.insert(1, '\u200b' * 4000)

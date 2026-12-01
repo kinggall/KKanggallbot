@@ -17,7 +17,7 @@ class RewardTests(unittest.TestCase):
     def test_alias_choices_quantity_and_stars(self):
         reply = self.catalog.reward_reply('3식 소나')
         self.assertEqual(reply, self.catalog.reward_reply('#47'))
-        for value in ('B36 |', '확정 보상: 1개', 'By6 |', '선택 보상: 2개', '★2', '총 5개'):
+        for value in ('B36 |', '확정 보상: 1개', 'By6 |', '선택 보상: 2개', '★2', '획득가능 갯수 : 총 6개'):
             self.assertIn(value, reply)
 
     def test_only_equipment_rewards_and_preserve_distinct_choice_groups(self):
@@ -42,6 +42,27 @@ class RewardTests(unittest.TestCase):
             self.assertNotIn('99개', reply)
             row['rewards']['other'] = []
             self.assertIn('등록된 임무 보상에서 찾지 못했습니다', self.catalog.reward_reply('#47'))
+
+    def test_total_counts_quantities_and_one_option_per_group(self):
+        row = deepcopy(next(iter(self.catalog.items.values())))
+        row.update(wiki_id='TEST1', frequency='monthly', unavailable=False)
+        row['rewards']['other'] = [
+            {'category': 'equipment', 'id': 47, 'amount': 2},
+            {'choices': [{'category': 'equipment', 'id': 47, 'amount': 1},
+                         {'category': 'equipment', 'id': 47, 'amount': 3}]},
+            {'choices': [{'category': 'equipment', 'id': 47, 'amount': 4}]},
+        ]
+        ended = deepcopy(row)
+        ended.update(wiki_id='OLD1', unavailable=True)
+        with patch.object(self.catalog, 'items', {'test': row, 'old': ended}):
+            reply = self.catalog.reward_reply('#47')
+            self.assertIn('획득가능 갯수 : 총 9개', reply)
+            self.assertIn('반복 임무는 각 1회 보상 기준', reply)
+            self.assertIn('OLD1 |', reply)
+
+    def test_six_tube_torpedo_requested_header(self):
+        reply = self.catalog.reward_reply('시제 61cm 육연장(산소)어뢰')
+        self.assertTrue(reply.startswith('[장비 보상 임무 · 시제 61cm 육연장(산소)어뢰]\n획득가능 갯수 : 총 2개\n'))
 
     def test_usage_unknown_and_ambiguous_names(self):
         self.assertEqual(self.catalog.reward_reply(' '), '사용법: !보상 장비명')
