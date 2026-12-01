@@ -1,0 +1,58 @@
+"""Equipment rewards must not match requirements or unrelated item IDs."""
+from copy import deepcopy
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+import quests
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class RewardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = quests.QuestCatalog(ROOT)
+
+    def test_alias_choices_quantity_and_stars(self):
+        reply = self.catalog.reward_reply('3식 소나')
+        self.assertEqual(reply, self.catalog.reward_reply('#47'))
+        for value in ('B36 |', '확정 보상: 1개', 'By6 |', '2개 (택1)', '★2', '총 5개'):
+            self.assertIn(value, reply)
+
+    def test_only_equipment_rewards_and_preserve_distinct_choice_groups(self):
+        row = deepcopy(next(iter(self.catalog.items.values())))
+        row.update(wiki_id='TEST1', unavailable=True)
+        row['requirements'] = {'equipment': [{'id': 47}]}
+        row['rewards']['other'] = [
+            {'category': 'inventory', 'id': 47, 'amount': 99},
+            {'category': 'equipment', 'id': 47, 'amount': 2},
+            {'choices': [{'category': 'equipment', 'id': 47, 'amount': 1, 'stars': 4}]},
+            {'choices': [{'category': 'equipment', 'id': 47, 'amount': 3}]},
+        ]
+        with patch.object(self.catalog, 'items', {'test': row}):
+            reply = self.catalog.reward_reply('#47')
+            self.assertIn('확정 보상: 2개', reply)
+            self.assertIn('선택 보상 1: 1개 · ★4 (택1)', reply)
+            self.assertIn('선택 보상 2: 3개 (택1)', reply)
+            self.assertIn('/종료)', reply)
+            self.assertNotIn('99개', reply)
+            row['rewards']['other'] = []
+            self.assertIn('등록된 임무 보상에서 찾지 못했습니다', self.catalog.reward_reply('#47'))
+
+    def test_usage_unknown_and_ambiguous_names(self):
+        self.assertEqual(self.catalog.reward_reply(' '), '사용법: !보상 장비명')
+        self.assertIn('장비를 찾지 못했습니다', self.catalog.reward_reply('없는장비xyz'))
+        reply = self.catalog.reward_reply('소나')
+        self.assertIn('장비를 선택해 주세요', reply)
+        self.assertIn('!보상 #', reply)
+
+    def test_actual_webhook_and_help(self):
+        import bot
+        with patch.object(quests, 'catalog', return_value=self.catalog), patch.object(bot.requests, 'post') as post:
+            response = bot.app.test_client().post('/webhook', json={
+                'msg': '!보상 3식 소나', 'json': {'chat_id': 'reward-test'}})
+            self.assertEqual(response.status_code, 200)
+            post.assert_called_once()
+            self.assertEqual(post.call_args.kwargs['json']['data'], self.catalog.reward_reply('3식 소나'))
+        self.assertIn('!보상 [장비명]', bot.COMMANDS['!도움말'])

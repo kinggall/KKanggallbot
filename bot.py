@@ -1440,6 +1440,7 @@ COMMANDS = {
         "━━━━ 임무 · 출격 ━━━━\n"
         "!신규임무\n"
         "!임무 [번호/키워드]\n"
+        "!보상 [장비명]\n"
         "!공략 [해역/임무번호/키워드]\n"
         "!드랍 [해역/함선명]\n"
         "!한정드랍 | !꽁치\n"
@@ -1758,6 +1759,19 @@ def webhook():
             timeout=10,
         )
         print(f"[개수 검색] 상태 코드={response.status_code}")
+        return jsonify({"ok": True})
+
+    if message == "!보상" or message.startswith("!보상 "):
+        try:
+            reply = quests.catalog().reward_reply(message[len("!보상"):])
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"[임무 보상 조회 실패] {error}")
+            reply = "임무 보상 데이터를 불러오지 못했습니다."
+        requests.post(
+            IRIS_REPLY_URL,
+            json={"type": "text", "room": str(chat_id), "data": reply},
+            timeout=10,
+        ).raise_for_status()
         return jsonify({"ok": True})
 
     if message == "!신규임무" or message == "!임무" or message.startswith("!임무 "):

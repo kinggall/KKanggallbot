@@ -519,6 +519,54 @@ class QuestCatalog:
                           '예: !공략 ' + sortie['wiki_id'].replace(' ', '')])
         return '\n'.join(lines)
 
+    def reward_reply(self, query):
+        query = query.strip()
+        if not query:
+            return "사용법: !보상 장비명"
+        ids = self.equipment.search(query)
+        if not ids:
+            return f"'{query}' 장비를 찾지 못했습니다."
+        if len(ids) > 1:
+            lines = [f"'{query}' 장비 검색 결과 {len(ids)}개. 장비를 선택해 주세요."]
+            lines.extend(f"· {self.equipment.items[i]['name']}\n  !보상 #{i}" for i in ids[:30])
+            if len(ids) > 30:
+                lines.append("앞의 30개만 표시합니다. 장비명을 더 자세히 입력해 주세요.")
+            return "\n".join(lines)
+        item_id = ids[0]
+        matches = []
+        for key, row in self.items.items():
+            rewards = []
+            choice_group = 0
+            for reward in row.get('rewards', {}).get('other', []):
+                choice = 'choices' in reward
+                if choice:
+                    choice_group += 1
+                for entry in reward['choices'] if choice else [reward]:
+                    if entry.get('category') == 'equipment' and entry.get('id') == item_id:
+                        label = f"선택 보상 {choice_group}" if choice else "확정 보상"
+                        detail = f"{entry.get('amount', 1)}개"
+                        if entry.get('stars'):
+                            detail += f" · ★{entry['stars']}"
+                        rewards.append(f"  {label}: {detail}" + (" (택1)" if choice else ""))
+            if rewards:
+                matches.append((row, rewards))
+        name = self.equipment.items[item_id]['name']
+        if not matches:
+            return f"[장비 보상 임무 · {name}]\n등록된 임무 보상에서 찾지 못했습니다."
+        matches.sort(key=lambda pair: (bool(pair[0].get('unavailable')), natural_code(pair[0]['wiki_id'])))
+        lines = [f"[장비 보상 임무 · {name}]", f"총 {len(matches)}개" + (" · 종료 임무 포함" if any(r.get('unavailable') for r, _ in matches) else "")]
+        for row, rewards in matches:
+            tags = FREQUENCY[row['frequency']]
+            if row.get('limited') and tags != '기간한정':
+                tags += '/기간한정'
+            if row.get('unavailable'):
+                tags += '/종료'
+            lines.extend(['', f"· {row['wiki_id']} | {clean(row['name_ko'])} ({tags})", *rewards])
+        lines.extend(['', '상세 조회: !임무 임무코드'])
+        if len('\n'.join(lines)) > 1800:
+            lines.insert(1, '\u200b' * 4000)
+        return '\n'.join(lines)
+
     def reply(self, query):
         query = query.strip()
         if not query:
