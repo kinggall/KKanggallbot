@@ -17,7 +17,7 @@ class RewardTests(unittest.TestCase):
     def test_alias_choices_quantity_and_stars(self):
         reply = self.catalog.reward_reply('3식 소나')
         self.assertEqual(reply, self.catalog.reward_reply('#47'))
-        for value in ('B36 |', '확정 보상: 1개', 'By6 |', '2개 (택1)', '★2', '총 5개'):
+        for value in ('B36 |', '확정 보상: 1개', 'By6 |', '선택 보상: 2개', '★2', '총 5개'):
             self.assertIn(value, reply)
 
     def test_only_equipment_rewards_and_preserve_distinct_choice_groups(self):
@@ -33,8 +33,11 @@ class RewardTests(unittest.TestCase):
         with patch.object(self.catalog, 'items', {'test': row}):
             reply = self.catalog.reward_reply('#47')
             self.assertIn('확정 보상: 2개', reply)
-            self.assertIn('선택 보상 1: 1개 · ★4 (택1)', reply)
-            self.assertIn('선택 보상 2: 3개 (택1)', reply)
+            self.assertIn('선택 보상: 1개 · ★4', reply)
+            self.assertIn('선택 보상: 3개', reply)
+            self.assertNotIn('(택1)', reply)
+            self.assertNotIn('선택 보상 1:', reply)
+            self.assertNotIn('선택 보상 2:', reply)
             self.assertIn('/종료)', reply)
             self.assertNotIn('99개', reply)
             row['rewards']['other'] = []

@@ -536,18 +536,15 @@ class QuestCatalog:
         matches = []
         for key, row in self.items.items():
             rewards = []
-            choice_group = 0
             for reward in row.get('rewards', {}).get('other', []):
                 choice = 'choices' in reward
-                if choice:
-                    choice_group += 1
                 for entry in reward['choices'] if choice else [reward]:
                     if entry.get('category') == 'equipment' and entry.get('id') == item_id:
-                        label = f"선택 보상 {choice_group}" if choice else "확정 보상"
+                        label = "선택 보상" if choice else "확정 보상"
                         detail = f"{entry.get('amount', 1)}개"
                         if entry.get('stars'):
                             detail += f" · ★{entry['stars']}"
-                        rewards.append(f"  {label}: {detail}" + (" (택1)" if choice else ""))
+                        rewards.append(f"  {label}: {detail}")
             if rewards:
                 matches.append((row, rewards))
         name = self.equipment.items[item_id]['name']
