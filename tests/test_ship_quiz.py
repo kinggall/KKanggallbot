@@ -381,6 +381,8 @@ class QuizTests(unittest.TestCase):
             self.date += timedelta(seconds=1)
             self.assertIn('정답!', self.service.handle('!정답 단양',room,player,player))
             self.service.handle('!퀴즈',room,player,player)
+            self.assertIn('초 후',self.service.handle('!정답 단양',room,player,player))
+            self.date += timedelta(seconds=300)
             self.assertIn('정답!',self.service.handle('!정답 단양',room,player,player))
 
     def test_ties_room_scope_zero_scores_and_rank_changes(self):

@@ -1,6 +1,6 @@
 """Personal issuing limits are independent of room quota and answer scores."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import json
 from pathlib import Path
 import sqlite3
@@ -28,6 +28,8 @@ class PersonalStartTests(unittest.TestCase):
         return self.service.handle(command, room, player, name)
 
     def solve(self, room=PERSONAL_START_ROOM_ID):
+        # These tests isolate issuing limits; allow answer penalties to elapse.
+        self.date += timedelta(seconds=600)
         self.assertIn('정답!', self.send('!정답 정답함', room=room))
 
     def state(self, room=PERSONAL_START_ROOM_ID):

@@ -28,15 +28,30 @@ RANKED_COOLDOWN_ROOM_ID = '18182686594126049'
 PERSONAL_START_ROOM_ID = '18182686594126049'  # 칸코레 진수부에 어서오세요
 
 
-def answer_cooldown(db, room, player, room_name):
+def answer_rank(db, room, player):
     if str(room) != RANKED_COOLDOWN_ROOM_ID:
-        return 15
+        return None
     score = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room, player)).fetchone()
     if not score or score[0] <= 0:
-        return 15
+        return None
     # Competition ranking: ties share a rank (1, 1, 3), scoped to this room.
-    rank = 1 + db.execute('SELECT COUNT(*) FROM scores WHERE room=? AND points>?', (room, score[0])).fetchone()[0]
-    return {1: 60, 2: 40, 3: 30}.get(rank, 15)
+    return 1 + db.execute('SELECT COUNT(*) FROM scores WHERE room=? AND points>?', (room, score[0])).fetchone()[0]
+
+
+def answer_penalty_step(rank):
+    return 60 if rank is not None and rank <= 5 else 30 if rank is not None and rank <= 10 else 0
+
+
+def answer_cooldown(db, room, player, room_name, bonus=0):
+    rank = answer_rank(db, room, player)
+    base = {1: 60, 2: 40, 3: 30}.get(rank, 15)
+    return base + (bonus if answer_penalty_step(rank) else 0)
+
+
+def answer_batch(active):
+    return f"{active['quota_period']}:questions:{1 + 5 * ((active['number'] - 1) // 5)}"
+
+
 SPEEDS = {0:'육상', 5:'저속', 10:'고속', 15:'고속+', 20:'최속'}
 QUIZ_TYPES = {
     1: '해방', 2: '구축',
@@ -313,7 +328,11 @@ class QuizService:
             state['count'] += 1
             state['recent'] = [*state['recent'], question['family']][-30:]
             state['active'] = dict(question=question, number=state['count'], wrong=0, seen=[], cooldowns={},
-                                   limit=limit, quota_period=state['period'])
+                                   limit=limit, quota_period=state['period'], issued_at=now.timestamp())
+            if room == RANKED_COOLDOWN_ROOM_ID:
+                batch = answer_batch(state['active'])
+                if state.get('answer_penalties', {}).get('period') != batch:
+                    state['answer_penalties'] = {'period': batch, 'players': {}}
             return render(state['active'])
         if not active:
             return '✔️ 진행 중인 문제가 없습니다.\n✔️ !퀴즈로 시작해 주세요.'
@@ -327,7 +346,14 @@ class QuizService:
         timestamp = self.now().timestamp()
         cooldowns = active.setdefault('cooldowns', {})
         last = cooldowns.get(player)
-        seconds = answer_cooldown(db, room, player, state.get('room_name', ''))
+        penalties = state.get('answer_penalties', {})
+        batch = answer_batch(active)
+        bonus = penalties.get('players', {}).get(player, 0) if penalties.get('period') == batch else 0
+        seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
+        if bonus and answer_penalty_step(answer_rank(db, room, player)):
+            issued = active.get('issued_at')
+            if issued is not None:
+                last = max(last, issued) if last is not None else issued
         if last is not None and timestamp-last < seconds:
             remaining = min(seconds,math.ceil(seconds-(timestamp-last)))
             return f'✔️ 정답 제출은 {seconds}초마다 가능합니다.\n✔️ {remaining}초 후 다시 시도해 주세요.'
@@ -342,6 +368,12 @@ class QuizService:
         if q['family'] in families:
             db.execute('INSERT INTO scores VALUES (?,?,?,1) ON CONFLICT(room,player) DO UPDATE SET points=points+1,name=excluded.name', (room,player,name[:100]))
             points = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room,player)).fetchone()[0]
+            if room == RANKED_COOLDOWN_ROOM_ID:
+                if penalties.get('period') != batch:
+                    penalties = {'period': batch, 'players': {}}
+                step = answer_penalty_step(answer_rank(db, room, player))
+                penalties['players'][player] = penalties['players'].get(player, 0) + step
+                state['answer_penalties'] = penalties
             state['active'] = None
             reply = f"🎉 {name[:100]}님 정답!\n정답: {q['name']}\n\n+1점 · 누적 {points}점"
             now = self.now()
