@@ -55,7 +55,7 @@ class PersonalStartTests(unittest.TestCase):
 
     def test_each_question_batch_has_its_own_limit_even_when_all_refills_are_available(self):
         self.date = datetime(2026, 11, 16, 0, tzinfo=KST)
-        for count, limit in ((5,3), (10,3), (15,3), (20,3)):
+        for count, limit in ((5,3), (10,3), (15,3)):
             self.seed(count)
             for _ in range(limit):
                 self.assertIn('[칸무스 퀴즈', self.send('!퀴즈'))
@@ -67,7 +67,7 @@ class PersonalStartTests(unittest.TestCase):
                          ('2026-11-15:15:questions:26', 3))
 
     def test_two_players_finish_eleven_through_twenty_without_waiting_for_clock_reset(self):
-        self.date = self.date.replace(hour=22)
+        self.date = datetime(2026,11,16,0,tzinfo=KST)
         self.seed(10, {'period':'2026-11-15:22','players':{'a':3,'b':3}})
         issuers = ['a','a','a','b','b','a','a','a','b','b']
         for number, issuer in enumerate(issuers,11):
@@ -88,7 +88,7 @@ class PersonalStartTests(unittest.TestCase):
         self.seed(5)
         for _ in range(3):
             self.send('!퀴즈'); self.solve()
-        for hour in (20,22):
+        for hour in (21,23):
             self.date = self.date.replace(hour=hour)
             self.assertEqual(self.send('!퀴즈'),'✔️ 개인 출제 횟수(3회) 소진')
             self.assertEqual(self.state()['count'],8)
@@ -97,7 +97,7 @@ class PersonalStartTests(unittest.TestCase):
         self.assertEqual(self.state()['personal_starts']['players'],{'a':1})
 
     def test_old_clock_limits_at_nineteen_can_finish_twenty_without_resetting_room(self):
-        self.date = self.date.replace(hour=22)
+        self.date = datetime(2026,11,16,0,tzinfo=KST)
         self.seed(19, {'period':'2026-11-15:22','players':{'a':3,'b':3}})
         self.assertIn('20/20', self.send('!퀴즈'))
         self.assertEqual(self.state()['personal_starts']['players'], {'a':1})

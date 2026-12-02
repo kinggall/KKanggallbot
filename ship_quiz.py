@@ -57,12 +57,15 @@ def quota_period(now):
     return f"{shifted.date().isoformat()}:{'03' if shifted.hour < 12 else '15'}"
 
 
+HOT_TIME_HOURS = (18, 21, 24)
+
+
 def quota_limit(now):
     local = now.astimezone(KST)
     if quota_period(local).endswith(':03'):
         return 5
     hour = local.hour if local.hour >= 15 else local.hour + 24
-    return 5 + 5 * max(0, (min(hour, 24) - 16) // 2)
+    return 5 + 5 * sum(hour >= refill for refill in HOT_TIME_HOURS)
 
 
 def personal_start_period(now, issued_count):
@@ -201,7 +204,7 @@ class QuizReply(str):
 
 def next_quiz_hour(when):
     local = when.astimezone(KST)
-    for hour in (3, 15, 18, 20, 22, 24):
+    for hour in (3, 15, *HOT_TIME_HOURS):
         candidate = local.replace(hour=hour % 24, minute=0, second=0, microsecond=0)
         if hour == 24:
             candidate += timedelta(days=1)
@@ -291,7 +294,7 @@ class QuizService:
             if state['count'] >= limit:
                 return (f'✔️ 퀴즈 {limit}회를 모두 사용했습니다.\n✔️ 연습전 시간에 초기화됩니다.\n'
                         '✔️ 핫타임에 5회씩 추가됩니다.\n'
-                        '    (18·20·22·24시에 각 5회 추가)')
+                        '    (18·21·24시에 각 5회 추가)')
             usage = None
             if room == PERSONAL_START_ROOM_ID:
                 if not player or player.startswith('name:'):
