@@ -39,12 +39,12 @@ def answer_rank(db, room, player):
 
 
 def answer_penalty_step(rank):
-    return 60 if rank is not None and rank <= 5 else 30 if rank is not None and rank <= 10 else 0
+    return 30 if rank is not None and rank <= 5 else 15 if rank is not None and rank <= 10 else 0
 
 
 def answer_cooldown(db, room, player, room_name, bonus=0):
     rank = answer_rank(db, room, player)
-    base = {1: 60, 2: 40, 3: 30}.get(rank, 15)
+    base = 30 if rank is not None and rank <= 3 else 15
     return base + (bonus if answer_penalty_step(rank) else 0)
 
 
@@ -292,6 +292,14 @@ class QuizService:
             if not display_name:
                 saved = db.execute('SELECT name FROM scores WHERE room=? AND player=?', (room,str(player or ''))).fetchone()
                 display_name = saved[0] if saved else '참가자'
+            if room == RANKED_COOLDOWN_ROOM_ID:
+                penalties = state.get('answer_penalties')
+                if penalties is not None and penalties.get('version') != 2:
+                    # Previous release stored doubled (60/30-second) increments.
+                    penalties['players'] = {p: amount // 2 for p, amount in penalties.get('players', {}).items()}
+                    penalties['version'] = 2
+                if state['active']:
+                    state['active'].setdefault('issued_at', now.timestamp())
             reply = self.dispatch(db, command, argument.strip(), room, str(player or ''), display_name, state, now)
             db.execute('INSERT INTO rooms VALUES (?,?) ON CONFLICT(room) DO UPDATE SET state=excluded.state',
                        (room, json.dumps(state, ensure_ascii=False)))
@@ -332,7 +340,7 @@ class QuizService:
             if room == RANKED_COOLDOWN_ROOM_ID:
                 batch = answer_batch(state['active'])
                 if state.get('answer_penalties', {}).get('period') != batch:
-                    state['answer_penalties'] = {'period': batch, 'players': {}}
+                    state['answer_penalties'] = {'version': 2, 'period': batch, 'players': {}}
             return render(state['active'])
         if not active:
             return '✔️ 진행 중인 문제가 없습니다.\n✔️ !퀴즈로 시작해 주세요.'
@@ -350,10 +358,12 @@ class QuizService:
         batch = answer_batch(active)
         bonus = penalties.get('players', {}).get(player, 0) if penalties.get('period') == batch else 0
         seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
-        if bonus and answer_penalty_step(answer_rank(db, room, player)):
+        rank = answer_rank(db, room, player)
+        if last is None and rank is not None and rank <= 5:
             issued = active.get('issued_at')
-            if issued is not None:
-                last = max(last, issued) if last is not None else issued
+            if issued is not None and timestamp-issued < 30:
+                remaining = min(30, math.ceil(30-(timestamp-issued)))
+                return f'✔️ 최초 정답 제출은 출제 후 30초부터 가능합니다.\n✔️ {remaining}초 후 다시 시도해 주세요.'
         if last is not None and timestamp-last < seconds:
             remaining = min(seconds,math.ceil(seconds-(timestamp-last)))
             return f'✔️ 정답 제출은 {seconds}초마다 가능합니다.\n✔️ {remaining}초 후 다시 시도해 주세요.'
@@ -370,7 +380,7 @@ class QuizService:
             points = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room,player)).fetchone()[0]
             if room == RANKED_COOLDOWN_ROOM_ID:
                 if penalties.get('period') != batch:
-                    penalties = {'period': batch, 'players': {}}
+                    penalties = {'version': 2, 'period': batch, 'players': {}}
                 step = answer_penalty_step(answer_rank(db, room, player))
                 penalties['players'][player] = penalties['players'].get(player, 0) + step
                 state['answer_penalties'] = penalties
