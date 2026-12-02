@@ -42,20 +42,20 @@ class PersonalStartTests(unittest.TestCase):
         with sqlite3.connect(self.path) as db:
             db.execute('INSERT OR REPLACE INTO rooms VALUES (?,?)', (PERSONAL_START_ROOM_ID, json.dumps(state)))
 
-    def test_five_issues_then_block_but_other_user_can_start_and_blocked_user_can_answer(self):
+    def test_five_base_issues_exhaust_room_and_next_refill_starts_new_personal_batch(self):
         for _ in range(5):
             self.assertIn('[칸무스 퀴즈', self.send('!퀴즈'))
             self.solve()
-        self.assertEqual(self.send('!퀴즈', name='새 닉네임'),
-                         '✔️ 개인 출제 횟수(5회) 소진')
+        self.assertIn('퀴즈 5회를 모두 사용', self.send('!퀴즈', name='새 닉네임'))
+        self.date = self.date.replace(hour=18)
         self.assertIn('6/10', self.send('!퀴즈', player='b'))
         self.solve()
-        self.assertEqual(self.state()['personal_starts']['players'], {'a': 5, 'b': 1})
+        self.assertEqual(self.state()['personal_starts']['players'], {'b': 1})
         self.assertIn('6점', self.send('!퀴즈점수'))
 
     def test_each_question_batch_has_its_own_limit_even_when_all_refills_are_available(self):
         self.date = datetime(2026, 11, 16, 0, tzinfo=KST)
-        for count, limit in ((0,5), (10,3), (15,3), (20,3), (25,3)):
+        for count, limit in ((5,3), (10,3), (15,3), (20,3)):
             self.seed(count)
             for _ in range(limit):
                 self.assertIn('[칸무스 퀴즈', self.send('!퀴즈'))
@@ -66,67 +66,69 @@ class PersonalStartTests(unittest.TestCase):
         self.assertEqual(personal_start_period(datetime(2026, 11, 15, 15, tzinfo=timezone.utc),25),
                          ('2026-11-15:15:questions:26', 3))
 
-    def test_two_players_finish_sixteen_through_twenty_five_without_waiting_for_clock_reset(self):
+    def test_two_players_finish_eleven_through_twenty_without_waiting_for_clock_reset(self):
         self.date = self.date.replace(hour=22)
-        self.seed(15, {'period':'2026-11-15:22','players':{'a':3,'b':3}})
+        self.seed(10, {'period':'2026-11-15:22','players':{'a':3,'b':3}})
         issuers = ['a','a','a','b','b','a','a','a','b','b']
-        for number, issuer in enumerate(issuers,16):
-            self.assertIn(f'{number}/25',self.send('!퀴즈',player=issuer))
+        for number, issuer in enumerate(issuers,11):
+            self.assertIn(f'{number}/20',self.send('!퀴즈',player=issuer))
             self.solve()
-            if number in (18,23):
+            if number in (13,18):
                 self.assertEqual(self.send('!퀴즈',player='a'),'✔️ 개인 출제 횟수(3회) 소진')
                 self.assertEqual(self.state()['count'],number)
-            if number == 20:
+            if number == 15:
                 self.service = QuizService(self.catalog,self.path,lambda:self.date)
-        self.assertEqual(self.state()['count'],25)
+        self.assertEqual(self.state()['count'],20)
         self.assertEqual(self.state()['personal_starts']['players'],{'a':3,'b':2})
-        self.assertIn('questions:21',self.state()['personal_starts']['period'])
-        self.assertIn('퀴즈 25회를 모두 사용',self.send('!퀴즈'))
+        self.assertIn('questions:16',self.state()['personal_starts']['period'])
+        self.assertIn('퀴즈 20회를 모두 사용',self.send('!퀴즈'))
 
     def test_clock_refills_do_not_reset_usage_until_question_batch_or_base_period_changes(self):
-        for _ in range(5):
-            self.send('!퀴즈');self.solve()
-        for hour in (18,20,22):
+        self.date = self.date.replace(hour=18)
+        self.seed(5)
+        for _ in range(3):
+            self.send('!퀴즈'); self.solve()
+        for hour in (20,22):
             self.date = self.date.replace(hour=hour)
-            self.assertEqual(self.send('!퀴즈'),'✔️ 개인 출제 횟수(5회) 소진')
-            self.assertEqual(self.state()['count'],5)
+            self.assertEqual(self.send('!퀴즈'),'✔️ 개인 출제 횟수(3회) 소진')
+            self.assertEqual(self.state()['count'],8)
         self.date = datetime(2026,11,16,3,tzinfo=KST)
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
         self.assertEqual(self.state()['personal_starts']['players'],{'a':1})
 
-    def test_old_clock_limits_at_twenty_four_can_finish_twenty_five_without_resetting_room(self):
+    def test_old_clock_limits_at_nineteen_can_finish_twenty_without_resetting_room(self):
         self.date = self.date.replace(hour=22)
-        self.seed(24, {'period':'2026-11-15:22','players':{'a':3,'b':3}})
-        self.assertIn('25/25', self.send('!퀴즈'))
+        self.seed(19, {'period':'2026-11-15:22','players':{'a':3,'b':3}})
+        self.assertIn('20/20', self.send('!퀴즈'))
         self.assertEqual(self.state()['personal_starts']['players'], {'a':1})
         self.solve()
-        self.assertEqual(self.state()['count'],25)
-        self.assertIn('퀴즈 25회를 모두 사용',self.send('!퀴즈',player='b'))
+        self.assertEqual(self.state()['count'],20)
+        self.assertIn('퀴즈 20회를 모두 사용',self.send('!퀴즈',player='b'))
 
     def test_existing_problem_review_is_free_even_when_issuer_has_used_last_start(self):
         self.date = self.date.replace(hour=18)
-        self.seed(10)
+        self.seed(5)
         for _ in range(2):
             self.send('!퀴즈'); self.solve()
         current = self.send('!퀴즈')
         for player in ('a', 'b', ''):
             self.assertEqual(current, self.send('!퀴즈', player=player))
         self.assertEqual(self.state()['personal_starts']['players'], {'a': 3})
-        self.assertEqual(self.state()['count'], 13)
+        self.assertEqual(self.state()['count'], 8)
         self.solve()
         self.assertEqual('✔️ 개인 출제 횟수(3회) 소진', self.send('!퀴즈'))
 
     def test_usage_survives_restart_and_is_separate_per_room(self):
         self.date = self.date.replace(hour=18)
-        self.seed(10)
+        self.seed(5)
         for _ in range(3):
             self.send('!퀴즈'); self.solve()
         self.service = QuizService(self.catalog, self.path, lambda: self.date)
         self.assertEqual('✔️ 개인 출제 횟수(3회) 소진', self.send('!퀴즈'))
-        self.assertIn('1/15', self.send('!퀴즈', room='other'))
+        self.assertIn('1/10', self.send('!퀴즈', room='other'))
         self.solve(room='other')
         for number in range(2,6):
-            self.assertIn(f'{number}/15', self.send('!퀴즈', room='other'))
+            self.assertIn(f'{number}/10', self.send('!퀴즈', room='other'))
             self.solve(room='other')
         self.assertNotIn('personal_starts', self.state('other'))
 
@@ -150,15 +152,15 @@ class PersonalStartTests(unittest.TestCase):
             self.send('!퀴즈')
         self.assertIsNone(self.state())
         self.catalog.choose.side_effect = None
-        self.assertIn('1/10', self.send('!퀴즈'))
+        self.assertIn('1/5', self.send('!퀴즈'))
         self.assertEqual(self.state()['personal_starts']['players'], {'a': 1})
 
     def test_old_room_state_is_preserved_without_guessing_previous_issuers(self):
-        state = dict(period='2026-11-15:15', day='2026-11-15', count=9, active=None, recent=[1])
+        state = dict(period='2026-11-15:15', day='2026-11-15', count=4, active=None, recent=[1])
         with sqlite3.connect(self.path) as db:
             db.execute('INSERT INTO rooms VALUES (?,?)', (PERSONAL_START_ROOM_ID, json.dumps(state)))
-        self.assertIn('10/10', self.send('!퀴즈'))
-        self.assertEqual(self.state()['count'], 10)
+        self.assertIn('5/5', self.send('!퀴즈'))
+        self.assertEqual(self.state()['count'], 5)
         self.assertEqual(self.state()['personal_starts']['players'], {'a': 1})
 
     def test_room_title_alone_does_not_enable_limit_and_old_other_room_usage_is_ignored(self):
@@ -167,5 +169,5 @@ class PersonalStartTests(unittest.TestCase):
         with sqlite3.connect(self.path) as db:
             db.execute('INSERT INTO rooms VALUES (?,?)', ('other', json.dumps(state)))
         reply = self.service.handle('!퀴즈', 'other', 'a', '닉네임', room_name='칸코레 진수부에 어서오세요')
-        self.assertIn('1/10', reply)
+        self.assertIn('1/5', reply)
         self.assertEqual(self.state('other')['personal_starts'], state['personal_starts'])

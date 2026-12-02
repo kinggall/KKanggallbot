@@ -166,12 +166,12 @@ class QuizTests(unittest.TestCase):
 
     def test_active_question_cannot_be_replaced_or_cost_another_turn(self):
         first = self.send('!퀴즈')
-        self.assertIn('1/10',first)
+        self.assertIn('1/5',first)
         self.assertNotIn('유키카제',first)
         self.assertIn(first,self.send('!퀴즈'))
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
         self.send('!정답 단양')
-        self.assertIn('2/10',self.send('!퀴즈'))
+        self.assertIn('2/5',self.send('!퀴즈'))
 
     def test_hints_at_three_five_seven_ten_and_repeated_wrong_dedup(self):
         self.send('!퀴즈')
@@ -200,23 +200,23 @@ class QuizTests(unittest.TestCase):
         self.assertIn('정답!',self.send('!정답 단양'))
 
     def test_quota_room_isolation_and_morning_reset(self):
-        for n in range(1,11):
-            self.assertIn(f'{n}/10',self.send('!퀴즈',player=f'issuer-{n}'))
+        for n in range(1,6):
+            self.assertIn(f'{n}/5',self.send('!퀴즈',player=f'issuer-{n}'))
             self.send('!정답 단양')
         self.assertEqual(self.send('!퀴즈'),
-                         '✔️ 퀴즈 10회를 모두 사용했습니다.\n✔️ 연습전 시간에 초기화됩니다.\n✔️ 핫타임에 5회씩 추가됩니다.\n    (18·20·22·24시에 각 5회 추가)')
-        self.assertIn('1/10',self.send('!퀴즈',room='r2'))
+                         '✔️ 퀴즈 5회를 모두 사용했습니다.\n✔️ 연습전 시간에 초기화됩니다.\n✔️ 핫타임에 5회씩 추가됩니다.\n    (18·20·22·24시에 각 5회 추가)')
+        self.assertIn('1/5',self.send('!퀴즈',room='r2'))
         self.date = datetime(2026,11,3,3,0,tzinfo=KST)
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
 
     def test_period_change_retains_active_question_but_resets_quota(self):
         self.send('!퀴즈')
         self.send('!정답 오답')
         self.date = datetime(2026,11,3,3,0,tzinfo=KST)
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
         self.assertIn('누적 오답: 1회',self.send('!퀴즈'))
         self.send('!정답 단양')
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
 
     def test_restart_preserves_progress_quota_and_scores(self):
         self.send('!퀴즈')
@@ -224,7 +224,7 @@ class QuizTests(unittest.TestCase):
         self.send('!퀴즈')
         self.send('!정답 틀림')
         self.service=QuizService(self.catalog,self.database,lambda:self.date)
-        self.assertIn('2/10',self.send('!퀴즈'))
+        self.assertIn('2/5',self.send('!퀴즈'))
         self.assertIn('누적 오답: 1회',self.send('!퀴즈'))
         self.assertIn('참가자 · 1점',self.send('!퀴즈점수'))
         self.assertNotIn('참가자 · 1점',self.send('!퀴즈점수',room='r2'))
@@ -250,7 +250,7 @@ class QuizTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as executor:
             list(executor.map(lambda _:self.send('!퀴즈'),range(2)))
         self.send('!정답 단양')
-        self.assertIn('2/10',self.send('!퀴즈'))
+        self.assertIn('2/5',self.send('!퀴즈'))
 
     def test_correct_replay_no_extra_point_and_name_change_keeps_identity(self):
         self.send('!퀴즈')
@@ -316,7 +316,7 @@ class QuizTests(unittest.TestCase):
             self.assertNotIn('참가자 · 1점', self.send(command,room='other'))
 
     def test_final_correct_answer_includes_current_room_ranking_after_award(self):
-        for day,hour,limit in [(2,3,10),(2,15,10),(2,18,15),(2,20,20),(2,22,25),(3,0,30)]:
+        for day,hour,limit in [(2,3,5),(2,15,5),(2,18,10),(2,20,15),(2,22,20),(3,0,25)]:
             self.date=datetime(2026,11,day,hour,0,tzinfo=KST)
             room=f'final-{day}-{hour}'
             for n in range(1,limit+1):
@@ -348,7 +348,7 @@ class QuizTests(unittest.TestCase):
 
     def test_refill_before_answer_does_not_report_premature_completion(self):
         self.date=datetime(2026,11,2,17,0,tzinfo=KST)
-        for n in range(9):
+        for n in range(4):
             self.send('!퀴즈',player=f'issuer-{n}');self.send('!정답 단양')
         self.send('!퀴즈')
         self.date=datetime(2026,11,2,18,0,tzinfo=KST)
@@ -447,33 +447,33 @@ class QuizTests(unittest.TestCase):
         with patch.object(self.catalog,'choose',side_effect=ValueError('no question')):
             with self.assertRaises(ValueError):
                 self.send('!퀴즈')
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
 
     def test_utc_date_crosses_korean_morning_reset(self):
         from datetime import timezone
         self.send('!퀴즈')
         self.send('!정답 단양')
         self.date=datetime(2026,11,2,18,0,tzinfo=timezone.utc)
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
 
     def test_no_reset_at_midnight_and_reset_at_both_boundaries(self):
         from ship_quiz import quota_period
         self.send('!퀴즈')
         self.send('!정답 단양')
         self.date=datetime(2026,11,3,0,0,tzinfo=KST)
-        self.assertIn('2/30',self.send('!퀴즈'))
+        self.assertIn('2/25',self.send('!퀴즈'))
         self.send('!정답 단양')
         self.date=datetime(2026,11,3,2,59,tzinfo=KST)
-        self.assertIn('3/30',self.send('!퀴즈'))
+        self.assertIn('3/25',self.send('!퀴즈'))
         self.send('!정답 단양')
         self.date=datetime(2026,11,3,3,0,tzinfo=KST)
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
         self.send('!정답 단양')
         self.date=datetime(2026,11,3,14,59,tzinfo=KST)
-        self.assertIn('2/10',self.send('!퀴즈'))
+        self.assertIn('2/5',self.send('!퀴즈'))
         self.send('!정답 단양')
         self.date=datetime(2026,11,3,15,0,tzinfo=KST)
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
         self.assertIn('참가자 · 5점',self.send('!퀴즈점수'))
         self.assertEqual(quota_period(datetime(2026,11,3,0,0,tzinfo=KST)),'2026-11-02:15')
 
@@ -483,52 +483,64 @@ class QuizTests(unittest.TestCase):
             db.execute('INSERT INTO rooms VALUES (?,?)',('r1',json.dumps(state)))
         self.assertIn('모두 사용',self.send('!퀴즈'))
         self.date=datetime(2026,11,3,0,0,tzinfo=KST)
-        self.assertIn('11/30',self.send('!퀴즈'))
+        self.assertIn('11/25',self.send('!퀴즈'))
         self.send('!정답 단양')
         self.date=datetime(2026,11,3,3,0,tzinfo=KST)
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
+
+    def test_reduced_base_keeps_previously_used_quota_until_more_becomes_available(self):
+        state={'day':'2026-11-02','period':'2026-11-02:15',
+               'count':9,'active':None,'recent':[20]}
+        with sqlite3.connect(self.database) as db:
+            db.execute('INSERT INTO rooms VALUES (?,?)',('r1',json.dumps(state)))
+        self.date=datetime(2026,11,2,16,0,tzinfo=KST)
+        self.assertIn('퀴즈 5회를 모두 사용',self.send('!퀴즈'))
+        self.date=datetime(2026,11,2,18,0,tzinfo=KST)
+        self.assertIn('10/10',self.send('!퀴즈'))
+        self.send('!정답 단양')
+        self.assertIn('퀴즈 10회를 모두 사용',self.send('!퀴즈'))
 
     def test_hot_time_limits_at_exact_boundaries_in_kst(self):
         from ship_quiz import quota_limit
-        for day,hour,minute,limit in [(2,15,0,10),(2,17,59,10),(2,18,0,15),
-                (2,19,0,15),(2,20,0,20),(2,21,0,20),(2,22,0,25),
-                (2,23,0,25),(3,0,0,30),(3,1,0,30),(3,2,59,30),
-                (3,3,0,10),(3,14,59,10),(3,15,0,10)]:
+        for day,hour,minute,limit in [(2,15,0,5),(2,17,59,5),(2,18,0,10),
+                (2,19,0,10),(2,20,0,15),(2,21,0,15),(2,22,0,20),
+                (2,23,0,20),(3,0,0,25),(3,1,0,25),(3,2,59,25),
+                (3,3,0,5),(3,14,59,5),(3,15,0,5)]:
             with self.subTest(day=day,hour=hour,minute=minute):
                 self.assertEqual(quota_limit(datetime(2026,11,day,hour,minute,tzinfo=KST)),limit)
         from datetime import timezone
-        self.assertEqual(quota_limit(datetime(2026,11,2,15,0,tzinfo=timezone.utc)),30)
+        self.assertEqual(quota_limit(datetime(2026,11,2,15,0,tzinfo=timezone.utc)),25)
 
-    def test_unused_fifteen_at_eighteen_then_five_more_at_twenty(self):
+    def test_unused_ten_at_eighteen_then_five_more_at_twenty(self):
         self.date=datetime(2026,11,2,18,0,tzinfo=KST)
-        for n in range(1,16):
-            self.assertIn(f'{n}/15',self.send('!퀴즈',player=f'issuer-{n}'))
+        for n in range(1,11):
+            self.assertIn(f'{n}/10',self.send('!퀴즈',player=f'issuer-{n}'))
             self.send('!정답 단양')
         exhausted=self.send('!퀴즈')
-        self.assertIn('퀴즈 15회를 모두 사용',exhausted)
+        self.assertIn('퀴즈 10회를 모두 사용',exhausted)
         self.assertIn('✔️ 핫타임에 5회씩 추가됩니다.\n    (18·20·22·24시에 각 5회 추가)',exhausted)
         self.date=datetime(2026,11,2,19,0,tzinfo=KST)
-        self.assertIn('퀴즈 15회를 모두 사용',self.send('!퀴즈'))
+        self.assertIn('퀴즈 10회를 모두 사용',self.send('!퀴즈'))
         self.date=datetime(2026,11,2,20,0,tzinfo=KST)
-        self.assertIn('16/20',self.send('!퀴즈'))
+        self.assertIn('11/15',self.send('!퀴즈'))
         self.date=datetime(2026,11,3,3,0,tzinfo=KST)
-        self.assertIn('16/20',self.send('!퀴즈'))
+        self.assertIn('11/15',self.send('!퀴즈'))
         self.send('!정답 단양')
-        self.assertIn('1/10',self.send('!퀴즈'))
-        self.assertIn('참가자 · 16점',self.send('!퀴즈점수'))
+        self.assertIn('1/5',self.send('!퀴즈'))
+        self.assertIn('참가자 · 11점',self.send('!퀴즈점수'))
 
     def test_accumulation_without_messages_and_restart_has_no_double_grant(self):
-        for n in range(10):
+        for n in range(5):
             self.send('!퀴즈',player=f'issuer-{n}')
             self.send('!정답 단양')
         self.date=datetime(2026,11,2,18,0,tzinfo=KST)
-        self.assertIn('11/15',self.send('!퀴즈'))
+        self.assertIn('6/10',self.send('!퀴즈'))
         self.service=QuizService(self.catalog,self.database,lambda:self.date)
-        self.assertIn('11/15',self.send('!퀴즈'))
+        self.assertIn('6/10',self.send('!퀴즈'))
         self.send('!정답 단양')
         self.date=datetime(2026,11,2,21,0,tzinfo=KST)
-        self.assertIn('12/20',self.send('!퀴즈'))
-        self.assertIn('1/20',self.send('!퀴즈',room='r2'))
+        self.assertIn('7/15',self.send('!퀴즈'))
+        self.assertIn('1/15',self.send('!퀴즈',room='r2'))
 
     def test_lower_limit_preserves_existing_progress_and_used_count(self):
         self.date=datetime(2026,11,2,23,0,tzinfo=KST)
@@ -538,9 +550,9 @@ class QuizTests(unittest.TestCase):
             db.execute('INSERT INTO rooms VALUES (?,?)',('r1',json.dumps(state)))
         self.assertIn('35/35',self.send('!퀴즈'))
         self.send('!정답 단양')
-        self.assertIn('퀴즈 25회를 모두 사용',self.send('!퀴즈'))
+        self.assertIn('퀴즈 20회를 모두 사용',self.send('!퀴즈'))
         self.date=datetime(2026,11,3,3,0,tzinfo=KST)
-        self.assertIn('1/10',self.send('!퀴즈'))
+        self.assertIn('1/5',self.send('!퀴즈'))
 
     def test_webhook_routes_and_sender_identity(self):
         import bot
@@ -555,7 +567,7 @@ class QuizTests(unittest.TestCase):
 
     def test_compact_layout_and_removed_commands_leave_problem_unchanged(self):
         text=self.send('!퀴즈')
-        expected='[칸무스 퀴즈 · 1/10]\n\n· (개2 이상) 함종: 구축 / 국적: 일본\n\n💡 초기 장비: 10cm 연장고각포+고사장치 ★4 / 12.7cm 단장고각포 개2 ★4\n\n누적 오답: 0회'
+        expected='[칸무스 퀴즈 · 1/5]\n\n· (개2 이상) 함종: 구축 / 국적: 일본\n\n💡 초기 장비: 10cm 연장고각포+고사장치 ★4 / 12.7cm 단장고각포 개2 ★4\n\n누적 오답: 0회'
         self.assertEqual(text,expected)
         self.assertIsNone(self.send('!힌트'))
         self.assertIsNone(self.send('!포기'))

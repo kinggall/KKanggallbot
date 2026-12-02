@@ -60,14 +60,14 @@ def quota_period(now):
 def quota_limit(now):
     local = now.astimezone(KST)
     if quota_period(local).endswith(':03'):
-        return 10
+        return 5
     hour = local.hour if local.hour >= 15 else local.hour + 24
-    return 10 + 5 * max(0, (min(hour, 24) - 16) // 2)
+    return 5 + 5 * max(0, (min(hour, 24) - 16) // 2)
 
 
 def personal_start_period(now, issued_count):
-    """Charge the next issue to its actual ten/five-question allocation."""
-    first = 1 if issued_count < 10 else 11 + 5 * ((issued_count - 10) // 5)
+    """Charge the next issue to its actual five-question allocation."""
+    first = 1 + 5 * (issued_count // 5)
     return f'{quota_period(now)}:questions:{first}', 5 if first == 1 else 3
 
 
