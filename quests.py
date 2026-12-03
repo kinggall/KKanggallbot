@@ -541,7 +541,14 @@ class QuestCatalog:
                 choice = 'choices' in reward
                 amounts = []
                 for entry in reward['choices'] if choice else [reward]:
-                    if entry.get('category') == 'equipment' and entry.get('id') == item_id:
+                    reward_id = entry.get('id') if entry.get('category') == 'equipment' else None
+                    if entry.get('category') == 'named':
+                        # Older reviewed supplements store equipment by name. Resolve
+                        # only an exact, unambiguous registered name, never a substring.
+                        named_ids = self.equipment.names.get(equipment_lookup.normalize(entry.get('name', '')), set())
+                        if len(named_ids) == 1:
+                            reward_id = next(iter(named_ids))
+                    if reward_id == item_id:
                         amounts.append(entry.get('amount', 1))
                         label = "선택 보상" if choice else "확정 보상"
                         detail = f"{entry.get('amount', 1)}개"

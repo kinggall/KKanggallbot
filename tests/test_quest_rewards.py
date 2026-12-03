@@ -64,6 +64,15 @@ class RewardTests(unittest.TestCase):
         reply = self.catalog.reward_reply('시제 61cm 육연장(산소)어뢰')
         self.assertTrue(reply.startswith('[장비 보상 임무 · 시제 61cm 육연장(산소)어뢰]\n획득가능 갯수 : 총 2개\n'))
 
+    def test_f144_named_equipment_rewards_are_searchable_without_saury_code_collision(self):
+        reply = self.catalog.reward_reply('5연장 산소어뢰')
+        self.assertIn('F144 |', reply)
+        self.assertIn('확정 보상: 2개 · ★10', reply)
+        self.assertIn('획득가능 갯수 : 총 3개', reply)
+        self.assertNotIn('2611 F1 |', reply)
+        self.assertIn('꽁치', self.catalog.reply('2611f1'))
+        self.assertIn('오연장(산소)어뢰 ★10 x2', self.catalog.reply('F144'))
+
     def test_usage_unknown_and_ambiguous_names(self):
         self.assertEqual(self.catalog.reward_reply(' '), '사용법: !보상 장비명')
         self.assertIn('장비를 찾지 못했습니다', self.catalog.reward_reply('없는장비xyz'))
