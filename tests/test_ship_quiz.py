@@ -373,12 +373,9 @@ class QuizTests(unittest.TestCase):
                 db.executemany('INSERT INTO scores VALUES (?,?,?,?)',
                     [(room,p,p,n) for p,n in [('first',9),('second',7),('third',5),('fourth',2),('zero',0)]])
             self.service.handle('!퀴즈', room, player, player, room_name=title)
-            if points > 0:
-                self.assertIn('최초 정답 제출', self.service.handle('!정답 단양', room, player, player))
-                self.date += timedelta(seconds=30)
             self.service.handle('!정답 틀린답', room, player, player)
             reply = self.service.handle('!정답 단양', room, player, player)
-            self.assertIn(f'{seconds}초마다', reply)
+            self.assertIn(f'{seconds}초 후', reply)
             self.date += timedelta(seconds=seconds-1)
             self.assertIn('1초 후', self.service.handle('!정답 단양',room,player,player))
             self.date += timedelta(seconds=1)

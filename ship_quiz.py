@@ -39,7 +39,7 @@ def answer_rank(db, room, player):
 
 
 def answer_penalty_step(rank):
-    return 30 if rank is not None and rank <= 5 else 15 if rank is not None and rank <= 10 else 0
+    return 20 if rank is not None and rank <= 5 else 5 if rank is not None and rank <= 10 else 0
 
 
 def answer_cooldown(db, room, player, room_name, bonus=0):
@@ -48,8 +48,8 @@ def answer_cooldown(db, room, player, room_name, bonus=0):
     return base + (bonus if answer_penalty_step(rank) else 0)
 
 
-def answer_batch(active):
-    return f"{active['quota_period']}:questions:{1 + 5 * ((active['number'] - 1) // 5)}"
+def answer_day(now):
+    return (now.astimezone(KST) - timedelta(hours=3)).date().isoformat()
 
 
 SPEEDS = {0:'육상', 5:'저속', 10:'고속', 15:'고속+', 20:'최속'}
@@ -293,11 +293,11 @@ class QuizService:
                 saved = db.execute('SELECT name FROM scores WHERE room=? AND player=?', (room,str(player or ''))).fetchone()
                 display_name = saved[0] if saved else '참가자'
             if room == RANKED_COOLDOWN_ROOM_ID:
-                penalties = state.get('answer_penalties')
-                if penalties is not None and penalties.get('version') != 2:
-                    # Previous release stored doubled (60/30-second) increments.
-                    penalties['players'] = {p: amount // 2 for p, amount in penalties.get('players', {}).items()}
-                    penalties['version'] = 2
+                penalties = state.get('answer_penalties', {})
+                day = answer_day(now)
+                if penalties.get('version') != 3 or penalties.get('day') != day:
+                    # Older batch records cannot reconstruct a full day's wins.
+                    state['answer_penalties'] = {'version': 3, 'day': day, 'players': {}, 'wins': {}}
                 if state['active']:
                     state['active'].setdefault('issued_at', now.timestamp())
             reply = self.dispatch(db, command, argument.strip(), room, str(player or ''), display_name, state, now)
@@ -337,10 +337,6 @@ class QuizService:
             state['recent'] = [*state['recent'], question['family']][-30:]
             state['active'] = dict(question=question, number=state['count'], wrong=0, seen=[], cooldowns={},
                                    limit=limit, quota_period=state['period'], issued_at=now.timestamp())
-            if room == RANKED_COOLDOWN_ROOM_ID:
-                batch = answer_batch(state['active'])
-                if state.get('answer_penalties', {}).get('period') != batch:
-                    state['answer_penalties'] = {'version': 2, 'period': batch, 'players': {}}
             return render(state['active'])
         if not active:
             return '✔️ 진행 중인 문제가 없습니다.\n✔️ !퀴즈로 시작해 주세요.'
@@ -355,17 +351,21 @@ class QuizService:
         cooldowns = active.setdefault('cooldowns', {})
         last = cooldowns.get(player)
         penalties = state.get('answer_penalties', {})
-        batch = answer_batch(active)
-        bonus = penalties.get('players', {}).get(player, 0) if penalties.get('period') == batch else 0
+        bonus = penalties.get('players', {}).get(player, 0)
         seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
         rank = answer_rank(db, room, player)
-        if last is None and rank is not None and rank <= 5:
+        wait = 0
+        if last is None:
             issued = active.get('issued_at')
-            if issued is not None and timestamp-issued < 30:
-                remaining = min(30, math.ceil(30-(timestamp-issued)))
-                return f'✔️ 최초 정답 제출은 출제 후 30초부터 가능합니다.\n✔️ {remaining}초 후 다시 시도해 주세요.'
-        if last is not None and timestamp-last < seconds:
-            remaining = min(seconds,math.ceil(seconds-(timestamp-last)))
+            if issued is not None and answer_penalty_step(rank):
+                wait = bonus - (timestamp-issued)
+        else:
+            wait = seconds - (timestamp-last)
+        if wait > 0:
+            remaining = math.ceil(wait)
+            if answer_penalty_step(rank):
+                wins = penalties.get('wins', {}).get(player, 0)
+                return f'오늘 퀴즈 {wins}문제를 맞히셨습니다.\n{remaining}초 후 정답 제출이 가능합니다.'
             return f'✔️ 정답 제출은 {seconds}초마다 가능합니다.\n✔️ {remaining}초 후 다시 시도해 주세요.'
         key = normalize(answer)
         families = self.catalog.answers.get(key, set())
@@ -379,10 +379,9 @@ class QuizService:
             db.execute('INSERT INTO scores VALUES (?,?,?,1) ON CONFLICT(room,player) DO UPDATE SET points=points+1,name=excluded.name', (room,player,name[:100]))
             points = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room,player)).fetchone()[0]
             if room == RANKED_COOLDOWN_ROOM_ID:
-                if penalties.get('period') != batch:
-                    penalties = {'version': 2, 'period': batch, 'players': {}}
                 step = answer_penalty_step(answer_rank(db, room, player))
                 penalties['players'][player] = penalties['players'].get(player, 0) + step
+                penalties['wins'][player] = penalties['wins'].get(player, 0) + 1
                 state['answer_penalties'] = penalties
             state['active'] = None
             reply = f"🎉 {name[:100]}님 정답!\n정답: {q['name']}\n\n+1점 · 누적 {points}점"
