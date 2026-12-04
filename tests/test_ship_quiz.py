@@ -365,7 +365,7 @@ class QuizTests(unittest.TestCase):
 
     def test_target_room_rank_cooldowns_and_exact_boundaries(self):
         title = '칸코레 진수부에 어서오세요'
-        for player, points, seconds in [('first',9,30),('second',7,30),('third',5,30),('fourth',2,15),('zero',0,15)]:
+        for player, points, seconds in [('first',9,30),('second',7,30),('third',5,30),('fourth',2,30),('zero',0,15)]:
             room = '18182686594126049'
             with sqlite3.connect(self.database) as db:
                 db.execute('DELETE FROM rooms WHERE room=?', (room,))

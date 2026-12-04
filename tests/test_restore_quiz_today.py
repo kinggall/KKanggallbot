@@ -45,6 +45,15 @@ class RestoreTodayTests(unittest.TestCase):
         self.assertEqual(counts,{'6':2})
         self.assertEqual(bonus,{'6':25})
 
+    def test_recovery_replays_the_same_eleven_and_twenty_one_tiers(self):
+        rows=[log(n,'bot',correct('X',n)) for n in range(1,25)]
+        for others, expected in [([],840),
+                ([(str(n),f'상위{n}',1000+n) for n in range(1,6)],210)]:
+            with self.subTest(expected=expected):
+                counts,bonus=reconstruct(rows,'bot',[*others,('x','X',24)],{})
+                self.assertEqual(counts,{'x':24})
+                self.assertEqual(bonus,{'x':expected})
+
     def test_duplicate_nickname_requires_matching_answer_identity(self):
         scores=[('10','같은닉',5),('11','같은닉',5)]
         with self.assertRaises(ValueError):

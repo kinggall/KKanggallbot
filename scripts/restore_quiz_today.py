@@ -124,12 +124,14 @@ def reconstruct(logs, bot_id, scores, answers):
         if points != score_by_id[player][1]:
             raise ValueError('로그의 마지막 누적 점수와 현재 점수가 다릅니다. 봇을 멈춘 뒤 다시 실행해 주세요.')
     bonus = Counter()
+    awarded = Counter()
     for player, points in events:
         baseline[player] += 1
         if baseline[player] != points:
             raise ValueError('오늘의 점수 변화가 로그와 맞지 않습니다. 적용하지 않습니다.')
         rank = 1 + sum(value > points for value in baseline.values())
-        bonus[player] += answer_penalty_step(rank)
+        bonus[player] += answer_penalty_step(rank, awarded[player])
+        awarded[player] += 1
     return dict(counts), dict(bonus)
 
 

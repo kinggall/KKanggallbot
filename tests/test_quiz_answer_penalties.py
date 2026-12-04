@@ -50,16 +50,16 @@ class AnswerPenaltyTests(unittest.TestCase):
             return json.loads(db.execute('SELECT state FROM rooms WHERE room=?',(ROOM,)).fetchone()[0])
 
     def test_daily_table_initial_wait_and_retry_boundaries(self):
-        for rank, base, step in [(1,30,20),(2,30,20),(3,30,20),(4,15,20),
-                                 (5,15,20),(6,15,5),(10,15,5),(11,15,0)]:
-            for wins in (0,5,10,15,24):
+        for rank, base, step in [(1,30,20),(2,30,20),(3,30,20),(4,30,20),
+                                 (5,30,20),(6,15,5),(10,15,5),(11,15,0)]:
+            for wins in (0,5,10,15,20,24):
                 with self.subTest(rank=rank,wins=wins):
                     self.now = datetime(2026,12,3,16,tzinfo=KST)
                     with sqlite3.connect(self.path) as db:
                         db.execute('DELETE FROM rooms')
                     self.seed_rank(rank)
                     self.start(1)
-                    bonus = wins*step
+                    bonus = step * (min(wins,10) + 2*min(max(wins-10,0),10) + 3*max(wins-20,0))
                     self.save_daily(wins,bonus)
                     if bonus:
                         expected=f'오늘 퀴즈 {wins}문제를 맞히셨습니다.\n{bonus}초 후 정답 제출이 가능합니다.'
@@ -76,8 +76,27 @@ class AnswerPenaltyTests(unittest.TestCase):
                     self.now += timedelta(seconds=1)
                     self.assertIn('정답!',self.send('!정답 정답함'))
 
+    def test_eleven_and_twenty_one_start_higher_increment_without_resetting_existing_totals(self):
+        for rank, initial, at_eleven, at_twenty_one in [(1,200,240,660),(6,50,60,165),(11,0,0,0)]:
+            with self.subTest(rank=rank):
+                self.seed_rank(rank)
+                with sqlite3.connect(self.path) as db:
+                    db.execute('DELETE FROM rooms')
+                for previous, bonus, expected in [(9,initial- (20 if rank==1 else 5 if rank==6 else 0),initial),
+                                                   (10,initial,at_eleven),
+                                                   (20,initial*3,at_twenty_one)]:
+                    with sqlite3.connect(self.path) as db:
+                        db.execute('DELETE FROM rooms')
+                    self.start(1)
+                    self.save_daily(previous,bonus)
+                    self.now += timedelta(seconds=bonus)
+                    self.assertIn('정답!',self.send('!정답 정답함'))
+                    saved=self.load_state()['answer_penalties']
+                    self.assertEqual(saved['wins']['winner'],previous+1)
+                    self.assertEqual(saved['players']['winner'],expected)
+
     def test_requested_message_examples(self):
-        for rank,wins,seconds in [(1,11,220),(2,18,360),(4,5,100),(5,14,280),(6,10,50),(11,20,0)]:
+        for rank,wins,seconds in [(1,11,240),(2,18,520),(4,5,100),(5,14,360),(6,10,50),(11,20,0)]:
             with self.subTest(rank=rank):
                 self.seed_rank(rank)
                 self.start(1)

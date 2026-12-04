@@ -38,13 +38,15 @@ def answer_rank(db, room, player):
     return 1 + db.execute('SELECT COUNT(*) FROM scores WHERE room=? AND points>?', (room, score[0])).fetchone()[0]
 
 
-def answer_penalty_step(rank):
-    return 20 if rank is not None and rank <= 5 else 5 if rank is not None and rank <= 10 else 0
+def answer_penalty_step(rank, previous_wins=0):
+    base = 20 if rank is not None and rank <= 5 else 5 if rank is not None and rank <= 10 else 0
+    # The 11th / 21st correct answer starts the next tier.
+    return base * (1 + min(previous_wins, 20) // 10)
 
 
 def answer_cooldown(db, room, player, room_name, bonus=0):
     rank = answer_rank(db, room, player)
-    base = 30 if rank is not None and rank <= 3 else 15
+    base = 30 if rank is not None and rank <= 5 else 15
     return base + (bonus if answer_penalty_step(rank) else 0)
 
 
@@ -392,7 +394,7 @@ class QuizService:
             db.execute('INSERT INTO scores VALUES (?,?,?,1) ON CONFLICT(room,player) DO UPDATE SET points=points+1,name=excluded.name', (room,player,name[:100]))
             points = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room,player)).fetchone()[0]
             if room == RANKED_COOLDOWN_ROOM_ID:
-                step = answer_penalty_step(answer_rank(db, room, player))
+                step = answer_penalty_step(answer_rank(db, room, player), penalties['wins'].get(player, 0))
                 penalties['players'][player] = penalties['players'].get(player, 0) + step
                 penalties['wins'][player] = penalties['wins'].get(player, 0) + 1
                 state['answer_penalties'] = penalties
