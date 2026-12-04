@@ -22,7 +22,7 @@ NATIONS = {1: '일본', 2: '독일', 3: '이탈리아', 4: '미국', 5: '영국'
            11: '네덜란드', 12: '호주'}
 STATS = [('火力最大', '화력'), ('雷装最大', '뇌장'), ('対空最大', '대공'),
          ('装甲最大', '장갑'), ('運初期', '운'), ('耐久初期', '내구')]
-COMMANDS = {'!퀴즈', '!정답', '!퀴즈점수', '!퀴즈순위', '!퀴즈랭킹', '!내점수'}
+COMMANDS = {'!퀴즈', '!정답', '!퀴즈점수', '!퀴즈순위', '!퀴즈랭킹', '!내점수', '!ㄵㅅ'}
 RANKED_COOLDOWN_ROOM = '칸코레 진수부에 어서오세요'
 RANKED_COOLDOWN_ROOM_ID = '18182686594126049'
 PERSONAL_START_ROOM_ID = '18182686594126049'  # 칸코레 진수부에 어서오세요
@@ -315,7 +315,7 @@ class QuizService:
         active = state['active']
         if command in ('!퀴즈점수', '!퀴즈순위', '!퀴즈랭킹'):
             return ranking_text(db, room)
-        if command == '!내점수':
+        if command in ('!내점수', '!ㄵㅅ'):
             if not player or player.startswith('name:'):
                 return '참가자 정보를 확인할 수 없어 나의 점수를 조회하지 못했습니다.'
             daily = state.get('answer_penalties' if room == RANKED_COOLDOWN_ROOM_ID else 'daily_answers', {})

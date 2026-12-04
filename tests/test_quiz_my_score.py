@@ -39,6 +39,7 @@ class MyScoreTests(unittest.TestCase):
         self.seed()
         expected='[나의 퀴즈 점수]\n· 오늘의 정답: 5개\n· 누적 점수: 120점'
         self.assertEqual(self.send('!내점수'),expected)
+        self.assertEqual(self.send('!ㄵㅅ'),expected)
         self.assertEqual(self.send('!내점수',player='new'),
                          '[나의 퀴즈 점수]\n· 오늘의 정답: 0개\n· 누적 점수: 0점')
         self.assertIn('누적 점수: 40점',self.send('!내점수',room='other'))
@@ -85,7 +86,7 @@ class MyScoreTests(unittest.TestCase):
                 patch.object(bot.iris_identity,'identity',return_value=('me','닉네임')), \
                 patch.object(bot.requests,'post') as post:
             response=bot.app.test_client().post('/webhook',json={
-                'msg':'!내점수','json':{'chat_id':ROOM}})
+                'msg':'!ㄵㅅ','json':{'chat_id':ROOM}})
         self.assertEqual(response.status_code,200)
         post.assert_called_once()
         self.assertEqual(post.call_args.kwargs['json']['data'],
