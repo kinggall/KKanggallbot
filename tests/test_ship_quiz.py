@@ -204,7 +204,7 @@ class QuizTests(unittest.TestCase):
             self.assertIn(f'{n}/5',self.send('!퀴즈',player=f'issuer-{n}'))
             self.send('!정답 단양')
         self.assertEqual(self.send('!퀴즈'),
-                         '✔️ 퀴즈 5회를 모두 사용했습니다.\n✔️ 연습전 시간에 초기화됩니다.\n✔️ 핫타임에 5회씩 추가됩니다.\n    (18·21·24시에 각 5회 추가)')
+                         '✔️ 퀴즈 5회를 모두 사용했습니다.\n✔️ 연습전 시간에 초기화됩니다.\n✔️ 핫타임에 5회씩 추가됩니다.\n    (18·21·24시에 각 5회 추가)\n✔️ 나의 점수 보기: !내점수')
         self.assertIn('1/5',self.send('!퀴즈',room='r2'))
         self.date = datetime(2026,11,3,3,0,tzinfo=KST)
         self.assertIn('1/5',self.send('!퀴즈'))

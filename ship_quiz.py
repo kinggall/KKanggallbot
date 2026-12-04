@@ -22,7 +22,7 @@ NATIONS = {1: '일본', 2: '독일', 3: '이탈리아', 4: '미국', 5: '영국'
            11: '네덜란드', 12: '호주'}
 STATS = [('火力最大', '화력'), ('雷装最大', '뇌장'), ('対空最大', '대공'),
          ('装甲最大', '장갑'), ('運初期', '운'), ('耐久初期', '내구')]
-COMMANDS = {'!퀴즈', '!정답', '!퀴즈점수', '!퀴즈순위', '!퀴즈랭킹'}
+COMMANDS = {'!퀴즈', '!정답', '!퀴즈점수', '!퀴즈순위', '!퀴즈랭킹', '!내점수'}
 RANKED_COOLDOWN_ROOM = '칸코레 진수부에 어서오세요'
 RANKED_COOLDOWN_ROOM_ID = '18182686594126049'
 PERSONAL_START_ROOM_ID = '18182686594126049'  # 칸코레 진수부에 어서오세요
@@ -300,6 +300,11 @@ class QuizService:
                     state['answer_penalties'] = {'version': 3, 'day': day, 'players': {}, 'wins': {}}
                 if state['active']:
                     state['active'].setdefault('issued_at', now.timestamp())
+            else:
+                daily = state.get('daily_answers', {})
+                day = answer_day(now)
+                if daily.get('day') != day:
+                    state['daily_answers'] = {'day': day, 'wins': {}}
             reply = self.dispatch(db, command, argument.strip(), room, str(player or ''), display_name, state, now)
             db.execute('INSERT INTO rooms VALUES (?,?) ON CONFLICT(room) DO UPDATE SET state=excluded.state',
                        (room, json.dumps(state, ensure_ascii=False)))
@@ -310,6 +315,13 @@ class QuizService:
         active = state['active']
         if command in ('!퀴즈점수', '!퀴즈순위', '!퀴즈랭킹'):
             return ranking_text(db, room)
+        if command == '!내점수':
+            if not player or player.startswith('name:'):
+                return '참가자 정보를 확인할 수 없어 나의 점수를 조회하지 못했습니다.'
+            daily = state.get('answer_penalties' if room == RANKED_COOLDOWN_ROOM_ID else 'daily_answers', {})
+            wins = daily.get('wins', {}).get(player, 0)
+            score = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room, player)).fetchone()
+            return f'[나의 퀴즈 점수]\n· 오늘의 정답: {wins}개\n· 누적 점수: {score[0] if score else 0}점'
         if command == '!퀴즈':
             if active:
                 return render(active)
@@ -317,7 +329,8 @@ class QuizService:
             if state['count'] >= limit:
                 return (f'✔️ 퀴즈 {limit}회를 모두 사용했습니다.\n✔️ 연습전 시간에 초기화됩니다.\n'
                         '✔️ 핫타임에 5회씩 추가됩니다.\n'
-                        '    (18·21·24시에 각 5회 추가)')
+                        '    (18·21·24시에 각 5회 추가)\n'
+                        '✔️ 나의 점수 보기: !내점수')
             usage = None
             if room == PERSONAL_START_ROOM_ID:
                 if not player or player.startswith('name:'):
@@ -383,6 +396,9 @@ class QuizService:
                 penalties['players'][player] = penalties['players'].get(player, 0) + step
                 penalties['wins'][player] = penalties['wins'].get(player, 0) + 1
                 state['answer_penalties'] = penalties
+            else:
+                wins = state['daily_answers']['wins']
+                wins[player] = wins.get(player, 0) + 1
             state['active'] = None
             reply = f"🎉 {name[:100]}님 정답!\n정답: {q['name']}\n\n+1점 · 누적 {points}점"
             now = self.now()
