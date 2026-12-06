@@ -404,9 +404,8 @@ class QuizService:
                     return None
                 notices.append(player)
             remaining = math.ceil(wait)
-            if answer_penalty_step(rank):
-                wins = penalties.get('wins', {}).get(player, 0)
-                return f'오늘 퀴즈 {wins}문제를 맞히셨습니다.\n{remaining}초 후 정답 제출이 가능합니다.'
+            if room == RANKED_COOLDOWN_ROOM_ID:
+                return f'{remaining}초 후 정답 제출이 가능합니다.\n※ 점수 및 쿨타임 확인: !내점수'
             return f'✔️ 정답 제출은 {seconds}초마다 가능합니다.\n✔️ {remaining}초 후 다시 시도해 주세요.'
         key = normalize(answer)
         families = self.catalog.answers.get(key, set())
