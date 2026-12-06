@@ -398,6 +398,11 @@ class QuizService:
         seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
         wait = answer_wait(active, player, timestamp, bonus, seconds)
         if wait > 0:
+            if room == RANKED_COOLDOWN_ROOM_ID:
+                notices = active.setdefault('cooldown_notices', [])
+                if player in notices:
+                    return None
+                notices.append(player)
             remaining = math.ceil(wait)
             if answer_penalty_step(rank):
                 wins = penalties.get('wins', {}).get(player, 0)

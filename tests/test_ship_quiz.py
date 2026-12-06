@@ -377,7 +377,7 @@ class QuizTests(unittest.TestCase):
             reply = self.service.handle('!정답 단양', room, player, player)
             self.assertIn(f'{seconds}초 후', reply)
             self.date += timedelta(seconds=seconds-1)
-            self.assertIn('1초 후', self.service.handle('!정답 단양',room,player,player))
+            self.assertIsNone(self.service.handle('!정답 단양',room,player,player))
             self.date += timedelta(seconds=1)
             self.assertIn('정답!', self.service.handle('!정답 단양',room,player,player))
             self.service.handle('!퀴즈',room,player,player)

@@ -63,13 +63,16 @@ class AnswerPenaltyTests(unittest.TestCase):
                     if bonus:
                         self.assertIn(f'{bonus}초 후',self.send('!정답 정답함'))
                         self.now+=timedelta(seconds=bonus-1)
-                        self.assertIn('1초 후',self.send('!정답 정답함'))
+                        self.assertIsNone(self.send('!정답 정답함'))
                         self.now+=timedelta(seconds=1)
                     self.assertIn('틀렸습니다',self.send('!정답 오답'))
                     retry = bonus if bonus else 10
-                    self.assertIn(f'{retry}초 후',self.send('!정답 정답함'))
+                    if bonus:
+                        self.assertIsNone(self.send('!정답 정답함'))
+                    else:
+                        self.assertIn(f'{retry}초 후',self.send('!정답 정답함'))
                     self.now+=timedelta(seconds=retry-1)
-                    self.assertIn('1초 후',self.send('!정답 정답함'))
+                    self.assertIsNone(self.send('!정답 정답함'))
                     self.now+=timedelta(seconds=1)
                     self.assertIn('정답!',self.send('!정답 정답함'))
 
@@ -103,7 +106,7 @@ class AnswerPenaltyTests(unittest.TestCase):
         self.now+=timedelta(seconds=32)
         self.send('!정답 오답')
         self.assertIn('잔여 쿨타임 : 120초',self.send('!내점수'))
-        self.assertIn('120초 후',self.send('!정답 정답함'))
+        self.assertIsNone(self.send('!정답 정답함'))
 
     def test_below_tenth_has_no_cap_or_bonus_even_with_many_daily_wins(self):
         self.seed_rank(11)
@@ -172,6 +175,37 @@ class AnswerPenaltyTests(unittest.TestCase):
         self.assertEqual(sum(r is None for r in replies),1)
         self.assertEqual(sum(r is not None and '오늘 정답 5회 완료' in r for r in replies),1)
         self.assertEqual(self.load_state()['answer_penalties']['wins']['winner'],5)
+
+    def test_wait_notice_once_per_person_question_persists_restart_and_does_not_block_score_lookup(self):
+        self.seed_rank(1)
+        self.start(1)
+        self.save_daily(4,0)
+        self.assertIn('120초 후',self.send('!정답 정답함'))
+        self.service=QuizService(self.catalog,self.path,lambda:self.now)
+        self.assertIsNone(self.send('!정답 오답'))
+        self.assertIn('잔여 쿨타임 : 120초',self.send('!내점수'))
+        self.assertIn('정답!',self.send('!정답 정답함',player='p12'))
+        self.start(2)
+        self.assertIn('120초 후',self.send('!정답 정답함'))
+        self.assertIsNone(self.send('!정답 정답함'))
+        self.now+=timedelta(seconds=120)
+        self.assertIn('정답!',self.send('!정답 정답함'))
+
+    def test_wait_notice_is_independent_per_player_and_webhook_does_not_send_on_repeats(self):
+        import bot
+        self.seed_rank(1)
+        self.start(1)
+        self.save_daily(1,0)
+        self.assertIn('30초 후',self.send('!정답 오답'))
+        self.assertIn('틀렸습니다',self.send('!정답 오답',player='p12'))
+        self.assertIn('10초 후',self.send('!정답 정답함',player='p12'))
+        self.assertIsNone(self.send('!정답 정답함',player='p12'))
+        with patch.object(bot.ship_quiz,'service',return_value=self.service), \
+                patch.object(bot.iris_identity,'identity',return_value=('winner','정답자')), \
+                patch.object(bot.requests,'post') as post:
+            response=bot.app.test_client().post('/webhook',json={'msg':'!ㅈㄷ 정답함','json':{'chat_id':ROOM}})
+            self.assertEqual(response.status_code,200)
+            post.assert_not_called()
 
     def test_webhook_sends_nothing_for_capped_answer_and_initial_alias(self):
         import bot
