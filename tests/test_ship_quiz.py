@@ -279,7 +279,7 @@ class QuizTests(unittest.TestCase):
         self.assertIn('오답 1회',answer('오답첫번째'))
         self.assertIn('10초 후',answer('단양'))
         self.date+=timedelta(seconds=1)
-        self.assertEqual(answer('단양'),'✔️ 정답 제출은 10초마다 가능합니다.\n✔️ 9초 후 다시 시도해 주세요.')
+        self.assertEqual(answer('단양'),'· 정답 제출은 10초마다 가능합니다.\n· 9초 후 다시 시도해 주세요.')
         self.date+=timedelta(seconds=8)
         self.service=QuizService(self.catalog,self.database,lambda:self.date)
         self.assertIn('1초 후',answer('단양'))

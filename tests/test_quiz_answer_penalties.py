@@ -102,7 +102,7 @@ class AnswerPenaltyTests(unittest.TestCase):
         expected='[나의 퀴즈 점수]\n· 오늘의 정답: 4개\n· 누적 점수: 19900점\n· 적용 쿨타임 : 120초\n· 잔여 쿨타임 : 32초'
         self.assertEqual(self.send('!내점수'),expected)
         self.assertEqual(self.send('!ㄴㅈㅅ'),expected)
-        self.assertEqual(self.send('!정답 정답함'),'32초 후 정답 제출이 가능합니다.\n※ 점수 및 쿨타임 확인: !내점수')
+        self.assertEqual(self.send('!정답 정답함'),'· 32초 후 정답 제출이 가능합니다.\n· 점수 및 쿨타임 확인: !내점수')
         self.now+=timedelta(seconds=32)
         self.send('!정답 오답')
         self.assertIn('잔여 쿨타임 : 120초',self.send('!내점수'))
@@ -116,7 +116,7 @@ class AnswerPenaltyTests(unittest.TestCase):
         self.assertNotIn('(완료)',self.send('!내점수'))
         self.send('!정답 오답')
         self.now+=timedelta(seconds=7)
-        self.assertEqual(self.send('!정답 정답함'),'정답 제출은 10초마다 가능합니다.\n※ 3초 후 다시 시도해 주세요.')
+        self.assertEqual(self.send('!정답 정답함'),'· 정답 제출은 10초마다 가능합니다.\n· 3초 후 다시 시도해 주세요.')
         self.assertIsNone(self.send('!정답 정답함'))
         self.now+=timedelta(seconds=3)
         reply=self.send('!정답 정답함')
