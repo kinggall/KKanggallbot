@@ -42,11 +42,24 @@ class MyScoreTests(unittest.TestCase):
         self.assertEqual(self.send('!ㄵㅅ'),expected)
         self.assertEqual(self.send('!ㄴㅈㅅ'),expected)
         self.assertEqual(self.send('!내점수',player='new'),
-                         '[나의 퀴즈 점수]\n· 오늘의 정답: 0개\n· 누적 점수: 0점\n· 적용 쿨타임 : 0초')
+                         '[나의 퀴즈 점수]\n· 오늘의 정답: 0개\n· 누적 점수: 0점\n· 적용 쿨타임 : 10초')
         self.assertIn('누적 점수: 40점',self.send('!내점수',room='other'))
         self.assertEqual(self.send('!내점수 other'),expected)
         self.service=QuizService(self.catalog,self.path,lambda:self.now)
         self.assertEqual(self.send('!내점수'),expected)
+
+    def test_zero_correct_shows_ten_seconds_and_remaining_only_for_active_question(self):
+        reply=self.send('!내점수')
+        self.assertIn('적용 쿨타임 : 10초',reply)
+        self.assertNotIn('잔여 쿨타임',reply)
+        self.send('!퀴즈')
+        reply=self.send('!내점수')
+        self.assertIn('적용 쿨타임 : 10초',reply)
+        self.assertIn('잔여 쿨타임 : 0초',reply)
+        self.send('!정답 오답')
+        self.assertIn('잔여 쿨타임 : 10초',self.send('!내점수'))
+        self.assertIn('정답!',self.send('!정답 정답함',player='another'))
+        self.assertNotIn('잔여 쿨타임',self.send('!내점수'))
 
     def test_daily_count_survives_midnight_and_resets_at_three_not_total(self):
         self.seed()
@@ -64,7 +77,7 @@ class MyScoreTests(unittest.TestCase):
             self.assertIn('정답!',self.send('!정답 정답함',room='other'))
             self.send('!정답 정답함',room='other')
         self.assertEqual(self.send('!내점수',room='other'),
-                         '[나의 퀴즈 점수]\n· 오늘의 정답: 3개\n· 누적 점수: 3점\n· 적용 쿨타임 : 0초')
+                         '[나의 퀴즈 점수]\n· 오늘의 정답: 3개\n· 누적 점수: 3점\n· 적용 쿨타임 : 10초')
         self.assertIn('오늘의 정답: 0개',self.send('!내점수'))
 
     def test_score_query_does_not_consume_quiz_or_answer_attempt(self):

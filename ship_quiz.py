@@ -342,9 +342,9 @@ class QuizService:
             if complete:
                 lines.append('· 정답 제출 : 오늘 참여 완료')
             else:
-                lines.append(f'· 적용 쿨타임 : {bonus}초')
+                seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
+                lines.append(f'· 적용 쿨타임 : {seconds}초')
                 if active:
-                    seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
                     remaining = answer_wait(active, player, now.timestamp(), bonus, seconds)
                     lines.append(f'· 잔여 쿨타임 : {remaining}초')
             return '\n'.join(lines)

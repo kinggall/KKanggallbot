@@ -109,7 +109,7 @@ class AnswerPenaltyTests(unittest.TestCase):
         self.seed_rank(11)
         self.start(1)
         self.save_daily(20,999)
-        self.assertIn('적용 쿨타임 : 0초',self.send('!내점수'))
+        self.assertIn('적용 쿨타임 : 10초',self.send('!내점수'))
         self.assertNotIn('(완료)',self.send('!내점수'))
         self.send('!정답 오답')
         self.assertIn('10초마다',self.send('!정답 정답함'))
