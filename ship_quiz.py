@@ -45,7 +45,7 @@ def answer_penalty_step(rank):
 def answer_cooldown(db, room, player, room_name, bonus=0):
     if str(room) != RANKED_COOLDOWN_ROOM_ID:
         return 10
-    return 10 + (bonus if answer_penalty_step(answer_rank(db, room, player)) else 0)
+    return bonus if bonus > 0 and answer_penalty_step(answer_rank(db, room, player)) else 10
 
 
 def answer_complete(rank, wins):

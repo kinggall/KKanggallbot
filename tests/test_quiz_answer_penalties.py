@@ -66,8 +66,11 @@ class AnswerPenaltyTests(unittest.TestCase):
                         self.assertIn('1초 후',self.send('!정답 정답함'))
                         self.now+=timedelta(seconds=1)
                     self.assertIn('틀렸습니다',self.send('!정답 오답'))
-                    self.assertIn(f'{10+bonus}초 후',self.send('!정답 정답함'))
-                    self.now+=timedelta(seconds=10+bonus)
+                    retry = bonus if bonus else 10
+                    self.assertIn(f'{retry}초 후',self.send('!정답 정답함'))
+                    self.now+=timedelta(seconds=retry-1)
+                    self.assertIn('1초 후',self.send('!정답 정답함'))
+                    self.now+=timedelta(seconds=1)
                     self.assertIn('정답!',self.send('!정답 정답함'))
 
     def test_fifth_correct_notifies_once_then_silence_with_or_without_active_question(self):
@@ -99,8 +102,8 @@ class AnswerPenaltyTests(unittest.TestCase):
         self.assertIn('32초 후',self.send('!정답 정답함'))
         self.now+=timedelta(seconds=32)
         self.send('!정답 오답')
-        self.assertIn('잔여 쿨타임 : 130초',self.send('!내점수'))
-        self.assertIn('130초 후',self.send('!정답 정답함'))
+        self.assertIn('잔여 쿨타임 : 120초',self.send('!내점수'))
+        self.assertIn('120초 후',self.send('!정답 정답함'))
 
     def test_below_tenth_has_no_cap_or_bonus_even_with_many_daily_wins(self):
         self.seed_rank(11)
