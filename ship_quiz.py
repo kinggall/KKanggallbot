@@ -38,16 +38,27 @@ def answer_rank(db, room, player):
     return 1 + db.execute('SELECT COUNT(*) FROM scores WHERE room=? AND points>?', (room, score[0])).fetchone()[0]
 
 
-def answer_penalty_step(rank, previous_wins=0):
-    base = 20 if rank is not None and rank <= 5 else 5 if rank is not None and rank <= 10 else 0
-    # The 11th / 21st correct answer starts the next tier.
-    return base * (1 + min(previous_wins, 20) // 10)
+def answer_penalty_step(rank):
+    return 30 if rank is not None and rank <= 5 else 15 if rank is not None and rank <= 10 else 0
 
 
 def answer_cooldown(db, room, player, room_name, bonus=0):
-    rank = answer_rank(db, room, player)
-    base = 30 if rank is not None and rank <= 5 else 15
-    return base + (bonus if answer_penalty_step(rank) else 0)
+    if str(room) != RANKED_COOLDOWN_ROOM_ID:
+        return 15
+    return 10 + (bonus if answer_penalty_step(answer_rank(db, room, player)) else 0)
+
+
+def answer_complete(rank, wins):
+    return rank is not None and rank <= 10 and wins >= 5
+
+
+def answer_wait(active, player, timestamp, bonus, retry_seconds):
+    if not active:
+        return 0
+    last = active.get('cooldowns', {}).get(player)
+    since = last if last is not None else active.get('issued_at', timestamp)
+    seconds = retry_seconds if last is not None else bonus
+    return max(0, math.ceil(seconds - (timestamp - since)))
 
 
 def answer_day(now):
@@ -323,7 +334,20 @@ class QuizService:
             daily = state.get('answer_penalties' if room == RANKED_COOLDOWN_ROOM_ID else 'daily_answers', {})
             wins = daily.get('wins', {}).get(player, 0)
             score = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room, player)).fetchone()
-            return f'[나의 퀴즈 점수]\n· 오늘의 정답: {wins}개\n· 누적 점수: {score[0] if score else 0}점'
+            rank = answer_rank(db, room, player)
+            complete = answer_complete(rank, wins)
+            bonus = answer_penalty_step(rank) * wins
+            lines = ['[나의 퀴즈 점수]', f"· 오늘의 정답: {wins}개" + ('(완료)' if complete else ''),
+                     f'· 누적 점수: {score[0] if score else 0}점']
+            if complete:
+                lines.append('· 정답 제출 : 오늘 참여 완료')
+            else:
+                lines.append(f'· 적용 쿨타임 : {bonus}초')
+                if active:
+                    seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
+                    remaining = answer_wait(active, player, now.timestamp(), bonus, seconds)
+                    lines.append(f'· 잔여 쿨타임 : {remaining}초')
+            return '\n'.join(lines)
         if command == '!퀴즈':
             if active:
                 return render(active)
@@ -353,6 +377,11 @@ class QuizService:
             state['active'] = dict(question=question, number=state['count'], wrong=0, seen=[], cooldowns={},
                                    limit=limit, quota_period=state['period'], issued_at=now.timestamp())
             return render(state['active'])
+        daily = state.get('answer_penalties' if room == RANKED_COOLDOWN_ROOM_ID else 'daily_answers', {})
+        wins = daily.get('wins', {}).get(player, 0)
+        rank = answer_rank(db, room, player)
+        if answer_complete(rank, wins):
+            return None  # Intentionally silent, including malformed/incorrect attempts.
         if not active:
             return '✔️ 진행 중인 문제가 없습니다.\n✔️ !퀴즈로 시작해 주세요.'
         q = active['question']
@@ -364,18 +393,10 @@ class QuizService:
             return '함선명 또는 등록된 별명을 100자 이내로 입력해 주세요.'
         timestamp = self.now().timestamp()
         cooldowns = active.setdefault('cooldowns', {})
-        last = cooldowns.get(player)
         penalties = state.get('answer_penalties', {})
-        bonus = penalties.get('players', {}).get(player, 0)
+        bonus = answer_penalty_step(rank) * wins
         seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
-        rank = answer_rank(db, room, player)
-        wait = 0
-        if last is None:
-            issued = active.get('issued_at')
-            if issued is not None and answer_penalty_step(rank):
-                wait = bonus - (timestamp-issued)
-        else:
-            wait = seconds - (timestamp-last)
+        wait = answer_wait(active, player, timestamp, bonus, seconds)
         if wait > 0:
             remaining = math.ceil(wait)
             if answer_penalty_step(rank):
@@ -394,22 +415,24 @@ class QuizService:
             db.execute('INSERT INTO scores VALUES (?,?,?,1) ON CONFLICT(room,player) DO UPDATE SET points=points+1,name=excluded.name', (room,player,name[:100]))
             points = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room,player)).fetchone()[0]
             if room == RANKED_COOLDOWN_ROOM_ID:
-                step = answer_penalty_step(answer_rank(db, room, player), penalties['wins'].get(player, 0))
-                penalties['players'][player] = penalties['players'].get(player, 0) + step
                 penalties['wins'][player] = penalties['wins'].get(player, 0) + 1
+                penalties['players'][player] = answer_penalty_step(answer_rank(db, room, player)) * penalties['wins'][player]
                 state['answer_penalties'] = penalties
             else:
                 wins = state['daily_answers']['wins']
                 wins[player] = wins.get(player, 0) + 1
             state['active'] = None
             reply = f"🎉 {name[:100]}님 정답!\n정답: {q['name']}\n\n+1점 · 누적 {points}점"
+            completed = answer_complete(answer_rank(db, room, player), daily['wins'].get(player, 0))
+            if completed:
+                reply += '\n✔️ 오늘 정답 5회 완료'
             now = self.now()
             if state['count'] >= quota_limit(now):
                 notice = ('퀴즈가 소진되었습니다.\n'
                           f'다음 퀴즈시간은 {next_quiz_hour(now)}시 입니다.\n\n'
                           + ranking_text(db, room))
                 return QuizReply(reply, (notice,))
-            return reply + '\n다음 문제: !퀴즈'
+            return reply if completed else reply + '\n다음 문제: !퀴즈'
         active['seen'].append(attempt)
         active['wrong'] += 1
         if active['wrong'] in (3,5,7,10):

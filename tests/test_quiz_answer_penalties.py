@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from equipment_lookup import normalize
 from ship_quiz import KST, QuizService, RANKED_COOLDOWN_ROOM_ID
@@ -49,131 +49,136 @@ class AnswerPenaltyTests(unittest.TestCase):
         with sqlite3.connect(self.path) as db:
             return json.loads(db.execute('SELECT state FROM rooms WHERE room=?',(ROOM,)).fetchone()[0])
 
-    def test_daily_table_initial_wait_and_retry_boundaries(self):
-        for rank, base, step in [(1,30,20),(2,30,20),(3,30,20),(4,30,20),
-                                 (5,30,20),(6,15,5),(10,15,5),(11,15,0)]:
-            for wins in (0,5,10,15,20,24):
+    def test_table_for_zero_to_four_wins_initial_and_retry(self):
+        for rank, step in [(1,30),(5,30),(6,15),(10,15),(11,0)]:
+            for wins in range(5):
                 with self.subTest(rank=rank,wins=wins):
-                    self.now = datetime(2026,12,3,16,tzinfo=KST)
+                    self.now=datetime(2026,12,3,16,tzinfo=KST)
                     with sqlite3.connect(self.path) as db:
                         db.execute('DELETE FROM rooms')
                     self.seed_rank(rank)
                     self.start(1)
-                    bonus = step * (min(wins,10) + 2*min(max(wins-10,0),10) + 3*max(wins-20,0))
-                    self.save_daily(wins,bonus)
+                    self.save_daily(wins,999)  # Superseded stored bonus is ignored.
+                    bonus=wins*step
                     if bonus:
-                        expected=f'오늘 퀴즈 {wins}문제를 맞히셨습니다.\n{bonus}초 후 정답 제출이 가능합니다.'
-                        self.assertEqual(self.send('!정답 정답함'),expected)
-                        self.assertEqual(self.load_state()['active']['wrong'],0)
-                        self.now += timedelta(seconds=bonus-1)
+                        self.assertIn(f'{bonus}초 후',self.send('!정답 정답함'))
+                        self.now+=timedelta(seconds=bonus-1)
                         self.assertIn('1초 후',self.send('!정답 정답함'))
-                        self.now += timedelta(seconds=1)
+                        self.now+=timedelta(seconds=1)
                     self.assertIn('틀렸습니다',self.send('!정답 오답'))
-                    seconds=base+bonus
-                    self.assertIn(f'{seconds}초 후',self.send('!정답 정답함'))
-                    self.now += timedelta(seconds=seconds-1)
-                    self.assertIn('1초 후',self.send('!정답 정답함'))
-                    self.now += timedelta(seconds=1)
+                    self.assertIn(f'{10+bonus}초 후',self.send('!정답 정답함'))
+                    self.now+=timedelta(seconds=10+bonus)
                     self.assertIn('정답!',self.send('!정답 정답함'))
 
-    def test_eleven_and_twenty_one_start_higher_increment_without_resetting_existing_totals(self):
-        for rank, initial, at_eleven, at_twenty_one in [(1,200,240,660),(6,50,60,165),(11,0,0,0)]:
-            with self.subTest(rank=rank):
-                self.seed_rank(rank)
-                with sqlite3.connect(self.path) as db:
-                    db.execute('DELETE FROM rooms')
-                for previous, bonus, expected in [(9,initial- (20 if rank==1 else 5 if rank==6 else 0),initial),
-                                                   (10,initial,at_eleven),
-                                                   (20,initial*3,at_twenty_one)]:
-                    with sqlite3.connect(self.path) as db:
-                        db.execute('DELETE FROM rooms')
-                    self.start(1)
-                    self.save_daily(previous,bonus)
-                    self.now += timedelta(seconds=bonus)
-                    self.assertIn('정답!',self.send('!정답 정답함'))
-                    saved=self.load_state()['answer_penalties']
-                    self.assertEqual(saved['wins']['winner'],previous+1)
-                    self.assertEqual(saved['players']['winner'],expected)
+    def test_fifth_correct_notifies_once_then_silence_with_or_without_active_question(self):
+        self.seed_rank(1)
+        self.start(1)
+        self.save_daily(4,0)
+        self.now+=timedelta(seconds=120)
+        reply=self.send('!정답 정답함')
+        self.assertIn('✔️ 오늘 정답 5회 완료',reply)
+        self.assertNotIn('다음 문제:',reply)
+        self.assertIsNone(self.send('!정답 정답함'))
+        self.start(2)
+        before=self.load_state()
+        for command in ('!정답 정답함','!정답 오답','!정답','!정답 '+ 'a'*101):
+            self.assertIsNone(self.send(command))
+        self.assertEqual(self.load_state(),before)
+        with sqlite3.connect(self.path) as db:
+            points=db.execute('SELECT points FROM scores WHERE room=? AND player=?',(ROOM,'winner')).fetchone()[0]
+        self.assertEqual(points,19901)
 
-    def test_requested_message_examples(self):
-        for rank,wins,seconds in [(1,11,240),(2,18,520),(4,5,100),(5,14,360),(6,10,50),(11,20,0)]:
-            with self.subTest(rank=rank):
-                self.seed_rank(rank)
-                self.start(1)
-                self.save_daily(wins,seconds)
-                reply=self.send('!정답 정답함')
-                if seconds:
-                    self.assertEqual(reply,f'오늘 퀴즈 {wins}문제를 맞히셨습니다.\n{seconds}초 후 정답 제출이 가능합니다.')
-                else:
-                    self.assertIn('정답!',reply)
-                with sqlite3.connect(self.path) as db:
-                    db.execute('DELETE FROM rooms')
+    def test_my_score_shows_same_remaining_without_extending_timer(self):
+        self.seed_rank(1)
+        self.start(1)
+        self.save_daily(4,0)
+        self.now+=timedelta(seconds=88)
+        expected='[나의 퀴즈 점수]\n· 오늘의 정답: 4개\n· 누적 점수: 19900점\n· 적용 쿨타임 : 120초\n· 잔여 쿨타임 : 32초'
+        self.assertEqual(self.send('!내점수'),expected)
+        self.assertEqual(self.send('!ㄴㅈㅅ'),expected)
+        self.assertIn('32초 후',self.send('!정답 정답함'))
+        self.now+=timedelta(seconds=32)
+        self.send('!정답 오답')
+        self.assertIn('잔여 쿨타임 : 130초',self.send('!내점수'))
+        self.assertIn('130초 후',self.send('!정답 정답함'))
 
-    def test_wins_survive_five_question_boundary_fifteen_refills_midnight_and_restart(self):
-        self.now = datetime(2026,12,3,3,tzinfo=KST)
+    def test_below_tenth_has_no_cap_or_bonus_even_with_many_daily_wins(self):
+        self.seed_rank(11)
+        self.start(1)
+        self.save_daily(20,999)
+        self.assertIn('적용 쿨타임 : 0초',self.send('!내점수'))
+        self.assertNotIn('(완료)',self.send('!내점수'))
+        self.send('!정답 오답')
+        self.assertIn('10초마다',self.send('!정답 정답함'))
+        self.now+=timedelta(seconds=10)
+        reply=self.send('!정답 정답함')
+        self.assertIn('정답!',reply)
+        self.assertNotIn('오늘 정답 5회 완료',reply)
+        self.assertEqual(self.load_state()['answer_penalties']['wins']['winner'],21)
+
+    def test_cap_survives_refills_midnight_restart_and_resets_at_three(self):
+        self.seed_rank(1)
+        self.start(1)
+        self.save_daily(5,0)
+        for day,hour in [(3,18),(3,21),(4,0),(4,2)]:
+            self.now=datetime(2026,12,day,hour,tzinfo=KST)
+            self.service=QuizService(self.catalog,self.path,lambda:self.now)
+            self.assertIsNone(self.send('!정답 정답함'))
+            self.assertIn('정답 제출 : 오늘 참여 완료',self.send('!내점수'))
+        self.now=datetime(2026,12,4,3,tzinfo=KST)
+        self.assertIn('정답!',self.send('!정답 정답함'))
+        self.assertEqual(self.load_state()['answer_penalties']['wins']['winner'],1)
+
+    def test_fifth_correct_also_reports_completion_when_room_quota_exhausts(self):
         self.seed_rank(1)
         for number in range(1,6):
             self.start(number)
-            self.now += timedelta(seconds=(number-1)*20)
-            self.assertIn('정답!',self.send('!정답 정답함'))
-        self.assertEqual(self.load_state()['answer_penalties']['wins']['winner'],5)
-        for hour,day in [(15,3),(18,3),(21,3),(0,4)]:
-            self.now=datetime(2026,12,day,hour,tzinfo=KST)
-            self.start(hour)
-            self.service=QuizService(self.catalog,self.path,lambda:self.now)
-            previous=self.load_state()['answer_penalties']['wins']['winner']
-            self.assertIn(f'{previous*20}초 후',self.send('!정답 정답함'))
-            self.now+=timedelta(seconds=previous*20)
-            self.assertIn('정답!',self.send('!정답 정답함'))
-        self.now=datetime(2026,12,4,3,tzinfo=KST)
-        self.start(1)
-        self.assertIn('정답!',self.send('!정답 정답함'))
-        self.assertEqual(self.load_state()['answer_penalties']['wins']['winner'],1)
-        self.assertEqual(self.load_state()['answer_penalties']['players']['winner'],20)
+            self.now+=timedelta(seconds=(number-1)*30)
+            reply=self.send('!정답 정답함')
+        self.assertIn('✔️ 오늘 정답 5회 완료',reply)
+        self.assertEqual(len(reply.followups),1)
 
-    def test_reset_at_three_applies_even_to_problem_started_before_three(self):
-        self.now=datetime(2026,12,4,2,59,tzinfo=KST)
-        self.seed_rank(1)
+    def test_rank_changes_recompute_bonus_and_new_top_ten_members_obey_cap(self):
+        self.seed_rank(11)
         self.start(1)
-        self.save_daily(24,480)
-        self.assertIn('480초 후',self.send('!정답 정답함'))
-        self.now=datetime(2026,12,4,3,tzinfo=KST)
-        self.assertIn('정답!',self.send('!정답 정답함'))
-        self.assertEqual(self.load_state()['answer_penalties']['day'],'2026-12-04')
+        self.save_daily(5,0)
+        with sqlite3.connect(self.path) as db:
+            db.execute('UPDATE scores SET points=19550 WHERE room=? AND player=?',(ROOM,'winner'))
+        self.assertIsNone(self.send('!정답 정답함'))
+        self.assertIn('(완료)',self.send('!내점수'))
 
-    def test_zero_wins_and_other_rooms_have_no_initial_wait(self):
-        self.seed_rank(1)
-        self.start(1)
-        self.assertIn('정답!',self.send('!정답 정답함'))
-        self.start(2)
-        self.assertIn('20초 후',self.send('!정답 정답함'))
-        self.assertIn('정답!',self.send('!정답 정답함',player='p12'))
-        self.seed_rank(1,room='other')
-        for number in range(3):
+    def test_other_room_is_unrestricted_and_keeps_existing_retry_interval(self):
+        for number in range(5):
             self.start(number,room='other')
             self.assertIn('정답!',self.send('!정답 정답함',room='other'))
+        self.now=self.now.replace(hour=18)
+        self.start(6,room='other')
+        self.send('!정답 오답',room='other')
+        self.assertIn('15초마다',self.send('!정답 정답함',room='other'))
+        self.now+=timedelta(seconds=15)
+        self.assertIn('정답!',self.send('!정답 정답함',room='other'))
 
-    def test_legacy_batch_bonus_is_not_treated_as_full_day_history(self):
+    def test_concurrent_fifth_answers_award_once_and_then_silence(self):
+        from concurrent.futures import ThreadPoolExecutor
         self.seed_rank(1)
         self.start(1)
-        with sqlite3.connect(self.path) as db:
-            state=self.load_state()
-            state['answer_penalties']=dict(version=2,period='2026-12-03:15:questions:1',players={'winner':120})
-            db.execute('UPDATE rooms SET state=? WHERE room=?',(json.dumps(state),ROOM))
-        self.assertIn('정답!',self.send('!정답 정답함'))
-        self.assertEqual(self.load_state()['count'],1)
-        self.assertEqual(self.load_state()['answer_penalties']['wins']['winner'],1)
+        self.save_daily(4,0)
+        self.now+=timedelta(seconds=120)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            replies=list(pool.map(lambda _:self.send('!정답 정답함'),range(2)))
+        self.assertEqual(sum(r is None for r in replies),1)
+        self.assertEqual(sum(r is not None and '오늘 정답 5회 완료' in r for r in replies),1)
+        self.assertEqual(self.load_state()['answer_penalties']['wins']['winner'],5)
 
-    def test_remaining_wait_is_measured_from_issue_and_wrong_attempt_separately(self):
+    def test_webhook_sends_nothing_for_capped_answer_and_initial_alias(self):
+        import bot
         self.seed_rank(1)
         self.start(1)
-        self.save_daily(5,100)
-        self.now+=timedelta(seconds=95)
-        self.assertIn('5초 후',self.send('!정답 정답함'))
-        self.send('!퀴즈')
-        self.now+=timedelta(seconds=5)
-        self.assertIn('틀렸습니다',self.send('!정답 오답'))
-        self.assertIn('130초 후',self.send('!정답 정답함'))
-        self.now+=timedelta(seconds=130)
-        self.assertIn('정답!',self.send('!정답 정답함'))
-        self.assertEqual(self.load_state()['answer_penalties']['wins']['winner'],6)
+        self.save_daily(5,0)
+        with patch.object(bot.ship_quiz,'service',return_value=self.service), \
+                patch.object(bot.iris_identity,'identity',return_value=('winner','정답자')), \
+                patch.object(bot.requests,'post') as post:
+            for command in ('!정답 정답함','!ㅈㄷ 정답함'):
+                response=bot.app.test_client().post('/webhook',json={'msg':command,'json':{'chat_id':ROOM}})
+                self.assertEqual(response.status_code,200)
+            post.assert_not_called()

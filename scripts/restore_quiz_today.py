@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 from equipment_lookup import normalize
 from ship_quiz import KST, RANKED_COOLDOWN_ROOM_ID, QuizCatalog, answer_day, answer_penalty_step
 
-CORRECT = re.compile(r'🎉 (.+)님 정답!\n정답: ([^\n]+)\n\n\+1점 · 누적 (\d+)점(?:\n다음 문제: !퀴즈)?')
+CORRECT = re.compile(r'🎉 (.+)님 정답!\n정답: ([^\n]+)\n\n\+1점 · 누적 (\d+)점(?:\n✔️ 오늘 정답 5회 완료)?(?:\n다음 문제: !퀴즈)?')
 
 
 def query(base, sql, bind):
@@ -124,14 +124,15 @@ def reconstruct(logs, bot_id, scores, answers):
         if points != score_by_id[player][1]:
             raise ValueError('로그의 마지막 누적 점수와 현재 점수가 다릅니다. 봇을 멈춘 뒤 다시 실행해 주세요.')
     bonus = Counter()
-    awarded = Counter()
     for player, points in events:
         baseline[player] += 1
         if baseline[player] != points:
             raise ValueError('오늘의 점수 변화가 로그와 맞지 않습니다. 적용하지 않습니다.')
+
+    for player, count in counts.items():
+        points = score_by_id[player][1]
         rank = 1 + sum(value > points for value in baseline.values())
-        bonus[player] += answer_penalty_step(rank, awarded[player])
-        awarded[player] += 1
+        bonus[player] = answer_penalty_step(rank) * count
     return dict(counts), dict(bonus)
 
 

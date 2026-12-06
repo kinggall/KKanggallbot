@@ -23,6 +23,10 @@ class PersonalStartTests(unittest.TestCase):
         self.catalog = Mock(answers={normalize('정답함'): {1}}, details={})
         self.catalog.choose.return_value = question
         self.service = QuizService(self.catalog, self.path, lambda: self.date)
+        # These fixtures exercise issuance only; the answerer stays outside top ten.
+        with sqlite3.connect(self.path) as db:
+            db.executemany('INSERT INTO scores VALUES (?,?,?,?)',
+                [(PERSONAL_START_ROOM_ID, f'leader-{n}', f'리더{n}', 1000) for n in range(11)])
 
     def send(self, command, player='a', room=PERSONAL_START_ROOM_ID, name='닉네임'):
         return self.service.handle(command, room, player, name)

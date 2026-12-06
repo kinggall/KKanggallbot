@@ -365,7 +365,7 @@ class QuizTests(unittest.TestCase):
 
     def test_target_room_rank_cooldowns_and_exact_boundaries(self):
         title = '칸코레 진수부에 어서오세요'
-        for player, points, seconds in [('first',9,30),('second',7,30),('third',5,30),('fourth',2,30),('zero',0,15)]:
+        for player, points, seconds in [('first',9,10),('second',7,10),('third',5,10),('fourth',2,10),('zero',0,10)]:
             room = '18182686594126049'
             with sqlite3.connect(self.database) as db:
                 db.execute('DELETE FROM rooms WHERE room=?', (room,))
@@ -391,19 +391,19 @@ class QuizTests(unittest.TestCase):
         with sqlite3.connect(self.database) as db:
             db.executemany('INSERT INTO scores VALUES (?,?,?,?)',
                 [(room,p,p,n) for p,n in [('a',8),('b',8),('c',7),('d',0)]])
-            self.assertEqual(answer_cooldown(db,room,'a',RANKED_COOLDOWN_ROOM),30)
-            self.assertEqual(answer_cooldown(db,room,'b',RANKED_COOLDOWN_ROOM),30)
-            self.assertEqual(answer_cooldown(db,room,'c',RANKED_COOLDOWN_ROOM),30)
-            self.assertEqual(answer_cooldown(db,room,'d',RANKED_COOLDOWN_ROOM),15)
-            self.assertEqual(answer_cooldown(db,room,'a',''),30)
-            self.assertEqual(answer_cooldown(db,room,'a','변경된 이름'),30)
+            self.assertEqual(answer_cooldown(db,room,'a',RANKED_COOLDOWN_ROOM),10)
+            self.assertEqual(answer_cooldown(db,room,'b',RANKED_COOLDOWN_ROOM),10)
+            self.assertEqual(answer_cooldown(db,room,'c',RANKED_COOLDOWN_ROOM),10)
+            self.assertEqual(answer_cooldown(db,room,'d',RANKED_COOLDOWN_ROOM),10)
+            self.assertEqual(answer_cooldown(db,room,'a',''),10)
+            self.assertEqual(answer_cooldown(db,room,'a','변경된 이름'),10)
             self.assertEqual(answer_cooldown(db,'r2','a',RANKED_COOLDOWN_ROOM),15)
             db.execute('INSERT INTO scores VALUES (?,?,?,?)',('r2','a','a',99))
             self.assertEqual(answer_cooldown(db,'r2','a',RANKED_COOLDOWN_ROOM),15)
             db.execute('UPDATE scores SET points=0 WHERE room=?',(room,))
-            self.assertEqual(answer_cooldown(db,room,'a',RANKED_COOLDOWN_ROOM),15)
+            self.assertEqual(answer_cooldown(db,room,'a',RANKED_COOLDOWN_ROOM),10)
             db.execute('UPDATE scores SET points=1 WHERE player=?',('c',))
-            self.assertEqual(answer_cooldown(db,room,'c',RANKED_COOLDOWN_ROOM),30)
+            self.assertEqual(answer_cooldown(db,room,'c',RANKED_COOLDOWN_ROOM),10)
 
     def test_webhook_passes_room_title_with_numeric_chat_id(self):
         import bot

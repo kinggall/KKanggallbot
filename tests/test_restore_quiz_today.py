@@ -35,20 +35,20 @@ class RestoreTodayTests(unittest.TestCase):
               log(5,'10','!정답 정답함'),log(6,'bot',correct('가',12))]
         counts,bonus=reconstruct(rows+[rows[-1]],'bot',[('10','가',12)],{normalize('정답함'):{1},normalize('별명'):{1}})
         self.assertEqual(counts,{'10':2})
-        self.assertEqual(bonus,{'10':40})
+        self.assertEqual(bonus,{'10':60})
 
-    def test_replay_uses_rank_after_each_historical_award_and_ties(self):
+    def test_restored_bonus_uses_current_rank_with_ties(self):
         # Player X wins from sixth (5s) into a tie at fifth (20s).
         scores=[('1','가',20),('2','나',19),('3','다',18),('4','라',17),('5','마',12),('6','X',12)]
         rows=[log(1,'bot',correct('X',11)),log(2,'bot',correct('X',12))]
         counts,bonus=reconstruct(rows,'bot',scores,{})
         self.assertEqual(counts,{'6':2})
-        self.assertEqual(bonus,{'6':25})
+        self.assertEqual(bonus,{'6':60})
 
-    def test_recovery_replays_the_same_eleven_and_twenty_one_tiers(self):
+    def test_recovery_uses_current_flat_bonus_without_truncating_historical_wins(self):
         rows=[log(n,'bot',correct('X',n)) for n in range(1,25)]
-        for others, expected in [([],840),
-                ([(str(n),f'상위{n}',1000+n) for n in range(1,6)],210)]:
+        for others, expected in [([],720),
+                ([(str(n),f'상위{n}',1000+n) for n in range(1,6)],360)]:
             with self.subTest(expected=expected):
                 counts,bonus=reconstruct(rows,'bot',[*others,('x','X',24)],{})
                 self.assertEqual(counts,{'x':24})
@@ -62,6 +62,12 @@ class RestoreTodayTests(unittest.TestCase):
         counts,_=reconstruct(rows,'bot',scores,{normalize('정답함'):{1},normalize('별명'):{1}})
         self.assertEqual(counts,{'10':1})
 
+    def test_new_completion_notice_is_accepted_as_a_single_award(self):
+        message=correct('가',5).replace('\n다음 문제: !퀴즈','\n✔️ 오늘 정답 5회 완료')
+        counts,bonus=reconstruct([log(1,'bot',message)],'bot',[('10','가',5)],{})
+        self.assertEqual(counts,{'10':1})
+        self.assertEqual(bonus,{'10':30})
+
     def test_missing_gap_and_mismatched_scores_abort(self):
         for rows,points in [([],5),([log(1,'bot',correct('가',5))],6),
                             ([log(1,'bot',correct('가',3)),log(2,'bot',correct('가',5))],5)]:
@@ -70,7 +76,7 @@ class RestoreTodayTests(unittest.TestCase):
 
     def test_replacement_is_absolute_idempotent_preserves_other_state(self):
         state=dict(count=5,active={'number':5},personal_starts={'players':{'10':2}},
-                   answer_penalties=dict(version=3,day='2026-12-04',wins={'10':2},players={'10':40}))
+                   answer_penalties=dict(version=3,day='2026-12-04',wins={'10':2},players={'10':60}))
         out=replacement(json.dumps(state),ROOM,'2026-12-04',{'10':5},{'10':100})
         self.assertEqual(out['count'],5)
         self.assertEqual(out['active'],state['active'])
