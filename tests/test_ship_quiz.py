@@ -272,15 +272,15 @@ class QuizTests(unittest.TestCase):
         self.assertIn('복구된닉님 정답!',self.send('!정답 단양',name=''))
         self.assertIn('복구된닉 · 2점',self.send('!퀴즈점수',name=''))
 
-    def test_cooldown_is_per_room_player_persistent_and_exactly_fifteen_seconds(self):
+    def test_cooldown_is_per_room_player_persistent_and_exactly_ten_seconds(self):
         self.send('!퀴즈')
         def answer(text,player='u1',room='r1'):
             return self.service.handle('!정답 '+text,room,player,'참가자')
         self.assertIn('오답 1회',answer('오답첫번째'))
-        self.assertIn('15초 후',answer('단양'))
+        self.assertIn('10초 후',answer('단양'))
         self.date+=timedelta(seconds=1)
-        self.assertEqual(answer('단양'),'✔️ 정답 제출은 15초마다 가능합니다.\n✔️ 14초 후 다시 시도해 주세요.')
-        self.date+=timedelta(seconds=13)
+        self.assertEqual(answer('단양'),'✔️ 정답 제출은 10초마다 가능합니다.\n✔️ 9초 후 다시 시도해 주세요.')
+        self.date+=timedelta(seconds=8)
         self.service=QuizService(self.catalog,self.database,lambda:self.date)
         self.assertIn('1초 후',answer('단양'))
         self.assertIn('누적 오답: 1회',self.send('!퀴즈'))
@@ -299,7 +299,7 @@ class QuizTests(unittest.TestCase):
             return self.service.handle('!정답 '+text,'r1',player,player)
         self.assertIn('오답 1회',answer('첫답오답','a'))
         self.assertIn('오답 2회',answer('둘째오답','b'))
-        self.assertIn('15초 후',answer('재시도','a'))
+        self.assertIn('10초 후',answer('재시도','a'))
         self.assertIn('정답!',answer('단양','winner'))
         self.send('!퀴즈')
         self.assertIn('오답 1회',answer('첫답오답','a'))
@@ -397,9 +397,9 @@ class QuizTests(unittest.TestCase):
             self.assertEqual(answer_cooldown(db,room,'d',RANKED_COOLDOWN_ROOM),10)
             self.assertEqual(answer_cooldown(db,room,'a',''),10)
             self.assertEqual(answer_cooldown(db,room,'a','변경된 이름'),10)
-            self.assertEqual(answer_cooldown(db,'r2','a',RANKED_COOLDOWN_ROOM),15)
+            self.assertEqual(answer_cooldown(db,'r2','a',RANKED_COOLDOWN_ROOM),10)
             db.execute('INSERT INTO scores VALUES (?,?,?,?)',('r2','a','a',99))
-            self.assertEqual(answer_cooldown(db,'r2','a',RANKED_COOLDOWN_ROOM),15)
+            self.assertEqual(answer_cooldown(db,'r2','a',RANKED_COOLDOWN_ROOM),10)
             db.execute('UPDATE scores SET points=0 WHERE room=?',(room,))
             self.assertEqual(answer_cooldown(db,room,'a',RANKED_COOLDOWN_ROOM),10)
             db.execute('UPDATE scores SET points=1 WHERE player=?',('c',))
@@ -441,7 +441,7 @@ class QuizTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as executor:
             replies=list(executor.map(lambda text:self.service.handle('!정답 '+text,'r1','u1','참가자'),['첫오답','둘째오답']))
         self.assertEqual(sum('오답 1회' in reply for reply in replies),1)
-        self.assertEqual(sum('15초 후' in reply for reply in replies),1)
+        self.assertEqual(sum('10초 후' in reply for reply in replies),1)
         self.assertIn('누적 오답: 1회',self.send('!퀴즈'))
 
     def test_unrelated_message_and_failed_start_do_not_consume_quota(self):

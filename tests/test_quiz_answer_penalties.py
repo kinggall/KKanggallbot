@@ -154,8 +154,8 @@ class AnswerPenaltyTests(unittest.TestCase):
         self.now=self.now.replace(hour=18)
         self.start(6,room='other')
         self.send('!정답 오답',room='other')
-        self.assertIn('15초마다',self.send('!정답 정답함',room='other'))
-        self.now+=timedelta(seconds=15)
+        self.assertIn('10초마다',self.send('!정답 정답함',room='other'))
+        self.now+=timedelta(seconds=10)
         self.assertIn('정답!',self.send('!정답 정답함',room='other'))
 
     def test_concurrent_fifth_answers_award_once_and_then_silence(self):
