@@ -260,6 +260,7 @@ class QuizService:
         with closing(sqlite3.connect(self.database)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS rooms (room TEXT PRIMARY KEY, state TEXT NOT NULL)')
             db.execute('CREATE TABLE IF NOT EXISTS scores (room TEXT, player TEXT, name TEXT, points INTEGER, PRIMARY KEY(room,player))')
+            db.execute('CREATE TABLE IF NOT EXISTS score_query_times (room TEXT, player TEXT, last_at REAL NOT NULL, PRIMARY KEY(room,player))')
 
     def handle(self, message, room, player='', name='', room_name=None):
         command, _, argument = message.strip().partition(' ')
@@ -331,6 +332,12 @@ class QuizService:
         if command in ('!내점수', '!ㄵㅅ', '!ㄴㅈㅅ'):
             if not player or player.startswith('name:'):
                 return '참가자 정보를 확인할 수 없어 나의 점수를 조회하지 못했습니다.'
+            timestamp = now.timestamp()
+            previous = db.execute('SELECT last_at FROM score_query_times WHERE room=? AND player=?', (room, player)).fetchone()
+            if previous is not None and timestamp - previous[0] < 30:
+                return None
+            db.execute('INSERT INTO score_query_times VALUES (?,?,?) ON CONFLICT(room,player) DO UPDATE SET last_at=excluded.last_at',
+                       (room, player, timestamp))
             daily = state.get('answer_penalties' if room == RANKED_COOLDOWN_ROOM_ID else 'daily_answers', {})
             wins = daily.get('wins', {}).get(player, 0)
             score = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room, player)).fetchone()
