@@ -99,7 +99,7 @@ def quota_limit(now):
 def personal_start_period(now, issued_count):
     """Charge the next issue to its actual five-question allocation."""
     first = 1 + 5 * (issued_count // 5)
-    return f'{quota_period(now)}:questions:{first}', 5 if first == 1 else 3
+    return f'{quota_period(now)}:questions:{first}', 3
 
 
 def stage_label(row):

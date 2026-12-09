@@ -49,8 +49,8 @@ class PersonalStartTests(unittest.TestCase):
             db.execute('INSERT OR REPLACE INTO rooms VALUES (?,?)', (PERSONAL_START_ROOM_ID, json.dumps(state)))
 
     def test_five_base_issues_exhaust_room_and_next_refill_starts_new_personal_batch(self):
-        for _ in range(5):
-            self.assertIn('[칸무스 퀴즈', self.send('!퀴즈'))
+        for player in ('a', 'a', 'a', 'b', 'b'):
+            self.assertIn('[칸무스 퀴즈', self.send('!퀴즈', player=player))
             self.solve()
         self.assertIn('퀴즈 5회를 모두 사용', self.send('!퀴즈', name='새 닉네임'))
         self.date = self.date.replace(hour=18)
@@ -58,6 +58,24 @@ class PersonalStartTests(unittest.TestCase):
         self.solve()
         self.assertEqual(self.state()['personal_starts']['players'], {'b': 1})
         self.assertIn('6점', self.send('!퀴즈점수'))
+
+    def test_base_refills_limit_each_user_to_three_and_preserve_usage_on_restart(self):
+        for hour in (3, 15):
+            with self.subTest(hour=hour):
+                self.date = datetime(2026, 11, 17, hour, tzinfo=KST)
+                self.seed(0)
+                for _ in range(3):
+                    self.assertIn('[칸무스 퀴즈', self.send('!퀴즈'))
+                    self.solve()
+                self.service = QuizService(self.catalog, self.path, lambda: self.date)
+                self.assertEqual(self.send('!퀴즈', name='새 닉네임'),
+                                 '✔️ 개인 출제 횟수(3회) 소진')
+                self.assertEqual(self.state()['count'], 3)
+                self.assertIn('4/5', self.send('!퀴즈', player='b'))
+                self.solve()
+                self.assertIn('5/5', self.send('!퀴즈', player='b'))
+                self.solve()
+                self.assertEqual(self.state()['count'], 5)
 
     def test_each_question_batch_has_its_own_limit_even_when_all_refills_are_available(self):
         self.date = datetime(2026, 11, 16, 0, tzinfo=KST)
