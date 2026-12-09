@@ -88,15 +88,21 @@ class DevelopmentTests(unittest.TestCase):
             self.assertNotIn("其它", reply)
         self.assertEqual(developable, 102)
 
-    def test_only_invalid_recipe_is_removed_and_201_still_has_valid_recipes(self):
+    def test_shiden_11th_32nd_destroyer_group_is_not_excluded_by_stale_master(self):
         recipes = self.catalog.recipes(201)
-        self.assertTrue(recipes)
-        self.assertFalse(any(r.pool_name == "水雷系-32驱改二" and r.pool_id == 1 for r in recipes))
-        reply = self.reply("#201")
-        self.assertIn("[최적]", reply)
-        self.assertIn("개발 확률", reply)
-        self.assertNotIn("실패율 98%", reply)
-        self.assertNotIn("확인이 필요합니다", reply)
+        best = recipes[0]
+        self.assertEqual((best.pool_name, best.pool_id, best.resources, best.probability, best.failure),
+                         ('水雷系-32驱改二', 1, (20,20,10,60), 4,34))
+        reply = self.reply('#201')
+        self.assertIn('수뢰계-제32구축대 개2', reply)
+        self.assertIn('개발 확률 4%', reply)
+        self.assertNotIn('실패율 98%', reply)
+        for sid in (981,982,983,1033):
+            forward = self.catalog.recipe_reply(f'#{sid} 20/20/10/60', self.equipment, {}, {})
+            self.assertIn('시덴 11형 - 4%', forward)
+            self.assertIn('실패율 - 34%', forward)
+        snapshot = self.catalog.recipes(201, snapshot=True)
+        self.assertFalse(any(r.pool_name == '水雷系-32驱改二' and r.pool_id == 1 for r in snapshot))
 
     def test_96_land_attacker_special_resources(self):
         recipes = self.catalog.recipes(168)

@@ -90,9 +90,9 @@ class RecipeTests(unittest.TestCase):
         self.assertTrue(self.reply("이세개2 20/20/20/20").startswith("항모계-이세 개/개2 ["))
         self.assertTrue(self.reply("휴가 20/20/20/20").startswith("전함계 ["))
 
-    def test_all_866_forms_have_a_pool_and_valid_complete_distributions(self):
+    def test_all_870_forms_have_a_pool_and_valid_complete_distributions(self):
         ships, pools, _ = self.catalog.ship_pools()
-        self.assertEqual(len(ships), 866)
+        self.assertEqual(len(ships), 870)
         checked = set()
         for ship_id in ships:
             pool = self.catalog.secretary_pool(ship_id)

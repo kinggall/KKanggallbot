@@ -33,7 +33,7 @@ def verify(upstream):
             continue  # Multi-target requests are not part of this bot command.
         item_id = case["targets"][0]
         actual = sorted((r.pool_name, r.pool_id, r.resources, r.total, r.probability, r.failure)
-                        for r in catalog.recipes(item_id))
+                        for r in catalog.recipes(item_id, snapshot=True))
         valid = []
         for r in case["results"]:
             if r["hitRate"] + r["failRate"] > 100:

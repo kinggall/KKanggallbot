@@ -235,7 +235,8 @@ class DevelopmentCatalog:
     def ship_pools(self):
         """Expand forward pools against all current CSV forms, not the old master.
 
-        Reverse recipes retain the pinned upstream pools. Explicit IDs stay exact;
+        Reverse recipes also use this membership; oracle verification can still
+        explicitly request the pinned snapshot. Explicit IDs stay exact;
         ship types/classes come from the existing game-ID-keyed fit metadata.
         Named conditions follow CSV remodel descendants, not ancestors.
         """
@@ -360,17 +361,18 @@ class DevelopmentCatalog:
         return "\n".join(lines)
 
     @lru_cache(maxsize=1024)
-    def recipes(self, item_id):
+    def recipes(self, item_id, *, snapshot=False):
         if item_id not in self.equipment:
             return ()
+        pools = self.pools if snapshot else self.ship_pools()[1]
         results = []
         for name in self.selectable:
             for kind in (1, 2, 3):
-                base = next((p for p in self.pools if p["name"] == name and p["kind"] == kind), None)
+                base = next((p for p in pools if p["name"] == name and p["kind"] == kind), None)
                 if base is None:
                     continue
                 rates = {}
-                for pool in self.pools:
+                for pool in pools:
                     if abs(pool["kind"]) != kind or not base["members"] <= pool["members"]:
                         continue
                     for equip_id, rate in pool["rates"].items():
