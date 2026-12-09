@@ -94,15 +94,27 @@ class DevelopmentTests(unittest.TestCase):
         self.assertEqual((best.pool_name, best.pool_id, best.resources, best.probability, best.failure),
                          ('水雷系-32驱改二', 1, (20,20,10,60), 4,34))
         reply = self.reply('#201')
-        self.assertIn('수뢰계-제32구축대 개2', reply)
+        self.assertIn('수뢰계-제32구축대 개2(스즈나미 제외)', reply)
         self.assertIn('개발 확률 4%', reply)
         self.assertNotIn('실패율 98%', reply)
         for sid in (981,982,983,1033):
             forward = self.catalog.recipe_reply(f'#{sid} 20/20/10/60', self.equipment, {}, {})
+            self.assertIn('제32구축대 개2(스즈나미 제외)', forward)
             self.assertIn('시덴 11형 - 4%', forward)
             self.assertIn('실패율 - 34%', forward)
         snapshot = self.catalog.recipes(201, snapshot=True)
         self.assertFalse(any(r.pool_name == '水雷系-32驱改二' and r.pool_id == 1 for r in snapshot))
+
+    def test_suzunami_all_forms_are_excluded_from_32nd_special_pool(self):
+        ships, _, _ = self.catalog.ship_pools()
+        excluded = [sid for sid, ship in ships.items() if ship['艦名'].startswith('涼波')]
+        self.assertTrue(excluded)
+        for sid in excluded:
+            with self.subTest(ship_id=sid):
+                self.assertNotEqual(self.catalog.secretary_pool(sid)['name'], '水雷系-32驱改二')
+                forward = self.catalog.recipe_reply(
+                    f'#{sid} 20/20/10/60', self.equipment, {}, {})
+                self.assertNotIn('시덴 11형 - 4%', forward)
 
     def test_96_land_attacker_special_resources(self):
         recipes = self.catalog.recipes(168)
