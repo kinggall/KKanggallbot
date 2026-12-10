@@ -148,6 +148,16 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(next_quarter('202612'),'202703')
         self.assertEqual(next_quarter('202703'),'202706')
 
+    def test_expiry_night_rejects_stale_front_month_even_with_positive_remaining_days(self):
+        rows=[{'futs_shrn_iscd':'A01612','hts_kor_isnm':'F 202612','hts_rmnn_dynu':'1'},
+              {'futs_shrn_iscd':'A01703','hts_kor_isnm':'F 202703','hts_rmnn_dynu':'90'}]
+        for when in (datetime(2026,12,10,23,6,tzinfo=KST),
+                     datetime(2026,12,11,1,tzinfo=KST)):
+            with self.subTest(when=when):
+                self.assertEqual(select_contract(rows,when,'202612'),'A01703')
+        with self.assertRaisesRegex(MarketDataError, '202703'):
+            select_contract(rows[:1],datetime(2026,12,10,23,6,tzinfo=KST),'202612')
+
     def test_disappeared_expired_contract_rolls_to_next_quarter(self):
         rows=[{'futs_shrn_iscd':'A01703','hts_kor_isnm':'F 202703','hts_rmnn_dynu':'90'}]
         self.assertEqual(select_contract(rows,datetime(2026,12,11,8,tzinfo=KST),'202612'),'A01703')

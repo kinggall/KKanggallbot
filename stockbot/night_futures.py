@@ -62,7 +62,7 @@ def select_contract(rows,now,requested):
         active[month]=str(row['futs_shrn_iscd'])
     target=requested
     while target<now.strftime('%Y%m') or target in expired:target=next_quarter(target)
-    if target in active:return active[target]
+    # Calendar expiry takes precedence over a stale remaining-days field.
     # If the expired row has disappeared, the second Thursday is the regular
     # last trading day. Require a live later quarterly contract, never a mini.
     year,month=int(target[:4]),int(target[4:])
@@ -70,8 +70,7 @@ def select_contract(rows,now,requested):
     expiry=now.replace(year=year,month=month,day=thursdays[1],hour=15,minute=45,second=0,microsecond=0)
     if now>=expiry:
         target=next_quarter(target)
-        later=sorted(m for m in active if m>=target)
-        if later:return active[later[0]]
+    if target in active:return active[target]
     details=[]
     for row in rows[:8]:
         code=str(row.get('futs_shrn_iscd',''))
