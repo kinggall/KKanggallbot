@@ -85,3 +85,18 @@ def identity(data, reply_url):
             # No profile contents, user IDs, names, or SQL error text in logs.
             print('[Iris 닉네임 조회 실패] ' + ', '.join(failures))
     return str(player or ('name:' + name if name else '')), name
+
+
+def configured_bot_id(reply_url):
+    """Read the authenticated Iris account ID; fail closed on lookup errors."""
+    try:
+        response = requests.get(reply_url.rsplit('/', 1)[0] + '/config', timeout=2)
+        response.raise_for_status()
+        document = response.json()
+        if not isinstance(document, dict) or document.get('error'):
+            return None
+        config = document.get('payload', document)
+        uid = str(config.get('bot_id', '')) if isinstance(config, dict) else ''
+        return uid if uid.isdecimal() and int(uid) > 0 else None
+    except (requests.RequestException, ValueError, TypeError):
+        return None

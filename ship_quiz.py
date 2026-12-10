@@ -22,7 +22,7 @@ NATIONS = {1: '일본', 2: '독일', 3: '이탈리아', 4: '미국', 5: '영국'
            11: '네덜란드', 12: '호주'}
 STATS = [('火力最大', '화력'), ('雷装最大', '뇌장'), ('対空最大', '대공'),
          ('装甲最大', '장갑'), ('運初期', '운'), ('耐久初期', '내구')]
-COMMANDS = {'!퀴즈', '!정답', '!퀴즈점수', '!퀴즈순위', '!퀴즈랭킹', '!내점수', '!ㄵㅅ', '!ㄴㅈㅅ'}
+COMMANDS = {'!보너스퀴즈', '!퀴즈', '!정답', '!퀴즈점수', '!퀴즈순위', '!퀴즈랭킹', '!내점수', '!ㄵㅅ', '!ㄴㅈㅅ'}
 RANKED_COOLDOWN_ROOM = '칸코레 진수부에 어서오세요'
 RANKED_COOLDOWN_ROOM_ID = '18182686594126049'
 PERSONAL_START_ROOM_ID = '18182686594126049'  # 칸코레 진수부에 어서오세요
@@ -194,7 +194,8 @@ class QuizCatalog:
 def render(active):
     q = active['question']
     nation = '일본' if q['nation'] == '일본' else '해외'
-    lines = [f"[칸무스 퀴즈 · {active['number']}/{active.get('limit',10)}]", '',
+    title = '[칸무스 보너스 퀴즈]' if active.get('bonus') else f"[칸무스 퀴즈 · {active['number']}/{active.get('limit',10)}]"
+    lines = [title, '',
              f"· ({q['stage']}) 함종: {q['kind']} / 국적: {nation}"]
     equipment = ' / '.join(q['equipment'])
     if q.get('equipment_unknown'):
@@ -262,9 +263,11 @@ class QuizService:
             db.execute('CREATE TABLE IF NOT EXISTS scores (room TEXT, player TEXT, name TEXT, points INTEGER, PRIMARY KEY(room,player))')
             db.execute('CREATE TABLE IF NOT EXISTS score_query_times (room TEXT, player TEXT, last_at REAL NOT NULL, PRIMARY KEY(room,player))')
 
-    def handle(self, message, room, player='', name='', room_name=None):
+    def handle(self, message, room, player='', name='', room_name=None, *, bot_id=None):
         command, _, argument = message.strip().partition(' ')
         if command not in COMMANDS:
+            return None
+        if command == '!보너스퀴즈' and (not str(bot_id or '').isdecimal() or int(bot_id) == 0 or str(player) != str(bot_id)):
             return None
         if room is None or not str(room).strip():
             return '채팅방 정보를 확인할 수 없습니다.'
@@ -355,17 +358,18 @@ class QuizService:
                     remaining = answer_wait(active, player, now.timestamp(), bonus, seconds)
                     lines.append(f'· 잔여 쿨타임 : {remaining}초')
             return '\n'.join(lines)
-        if command == '!퀴즈':
+        if command in ('!퀴즈', '!보너스퀴즈'):
             if active:
                 return render(active)
             limit = quota_limit(now)
-            if state['count'] >= limit:
+            bonus_question = command == '!보너스퀴즈'
+            if not bonus_question and state['count'] >= limit:
                 return (f'✔️ 퀴즈 {limit}회를 모두 사용했습니다.\n✔️ 연습전 시간에 초기화됩니다.\n'
                         '✔️ 핫타임에 5회씩 추가됩니다.\n'
                         '    (18·21·24시에 각 5회 추가)\n'
                         '✔️ 나의 점수 보기: !내점수')
             usage = None
-            if room == PERSONAL_START_ROOM_ID:
+            if not bonus_question and room == PERSONAL_START_ROOM_ID:
                 if not player or player.startswith('name:'):
                     return '참가자 정보를 확인할 수 없어 새 문제를 출제하지 못했습니다.'
                 period, personal_limit = personal_start_period(now, state['count'])
@@ -379,9 +383,10 @@ class QuizService:
             if usage is not None:
                 usage['players'][player] = used + 1
                 state['personal_starts'] = usage
-            state['count'] += 1
+            if not bonus_question:
+                state['count'] += 1
             state['recent'] = [*state['recent'], question['family']][-30:]
-            state['active'] = dict(question=question, number=state['count'], wrong=0, seen=[], cooldowns={},
+            state['active'] = dict(bonus=bonus_question, question=question, number=state['count'], wrong=0, seen=[], cooldowns={},
                                    limit=limit, quota_period=state['period'], issued_at=now.timestamp())
             return render(state['active'])
         daily = state.get('answer_penalties' if room == RANKED_COOLDOWN_ROOM_ID else 'daily_answers', {})
