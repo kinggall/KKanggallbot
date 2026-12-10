@@ -47,6 +47,9 @@ class BonusTests(unittest.TestCase):
         self.assertEqual(self.catalog.choose.call_count,1)
         result=self.s.handle('!정답 정답함','room','123','사용자')
         self.assertIn('+1점 · 누적 1점',result)
+        self.assertFalse(getattr(result, 'followups', ()))
+        self.assertNotIn('퀴즈 순위', result)
+        self.assertNotIn('다음 문제:', result)
         self.assertEqual(self.state()['daily_answers']['wins']['123'],1)
         self.assertEqual(self.state()['count'],5)
 

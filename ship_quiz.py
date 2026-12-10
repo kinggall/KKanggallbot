@@ -444,6 +444,8 @@ class QuizService:
             completed = answer_complete(answer_rank(db, room, player), daily['wins'].get(player, 0))
             if completed:
                 reply += '\n✔️ 오늘 정답 5회 완료'
+            if active.get('bonus'):
+                return reply
             now = self.now()
             if state['count'] >= quota_limit(now):
                 notice = ('퀴즈가 소진되었습니다.\n'
