@@ -522,10 +522,18 @@ class QuestCatalog:
     def reward_reply(self, query):
         query = query.strip()
         if not query:
-            return "사용법: !보상 장비명"
+            return "사용법: !보상 장비명/아이템명"
         ids = self.equipment.search(query)
+        inventory_names = {int(key): INVENTORY.get(int(key), value)
+                           for key, value in self.labels['inventory'].items()}
+        inventory_names.update(INVENTORY)
+        inventory_ids = [key for key, value in inventory_names.items()
+                         if normalized(value) == normalized(query)] if not ids else []
+        inventory = len(inventory_ids) == 1
+        if inventory:
+            ids = inventory_ids
         if not ids:
-            return f"'{query}' 장비를 찾지 못했습니다."
+            return f"'{query}' 장비를 찾지 못했습니다. 아이템명도 확인해 주세요."
         if len(ids) > 1:
             lines = [f"'{query}' 장비 검색 결과 {len(ids)}개. 장비를 선택해 주세요."]
             lines.extend(f"· {self.equipment.items[i]['name']}\n  !보상 #{i}" for i in ids[:30])
@@ -548,7 +556,8 @@ class QuestCatalog:
                         named_ids = self.equipment.names.get(equipment_lookup.normalize(entry.get('name', '')), set())
                         if len(named_ids) == 1:
                             reward_id = next(iter(named_ids))
-                    if reward_id == item_id:
+                    matched = (entry.get('category') == 'inventory' and entry.get('id') == item_id) if inventory else reward_id == item_id
+                    if matched:
                         amounts.append(entry.get('amount', 1))
                         label = "선택 보상" if choice else "확정 보상"
                         detail = f"{entry.get('amount', 1)}개"
@@ -559,11 +568,12 @@ class QuestCatalog:
                     total_amount += max(amounts) if choice else sum(amounts)
             if rewards:
                 matches.append((row, rewards))
-        name = self.equipment.items[item_id]['name']
+        name = inventory_names[item_id] if inventory else self.equipment.items[item_id]['name']
+        heading = '아이템 보상 임무' if inventory else '장비 보상 임무'
         if not matches:
-            return f"[장비 보상 임무 · {name}]\n등록된 임무 보상에서 찾지 못했습니다."
+            return f"[{heading} · {name}]\n등록된 임무 보상에서 찾지 못했습니다."
         matches.sort(key=lambda pair: (bool(pair[0].get('unavailable')), natural_code(pair[0]['wiki_id'])))
-        lines = [f"[장비 보상 임무 · {name}]", f"획득가능 갯수 : 총 {total_amount}개"]
+        lines = [f"[{heading} · {name}]", f"획득가능 갯수 : 총 {total_amount}개"]
         for row, rewards in matches:
             tags = FREQUENCY[row['frequency']]
             if row.get('limited') and tags != '기간한정':

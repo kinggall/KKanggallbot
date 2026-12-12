@@ -73,8 +73,15 @@ class RewardTests(unittest.TestCase):
         self.assertIn('꽁치', self.catalog.reply('2611f1'))
         self.assertIn('오연장(산소)어뢰 ★10 x2', self.catalog.reply('F144'))
 
+    def test_headquarters_personnel_inventory_reward_lookup(self):
+        reply = self.catalog.reward_reply('사령부요원')
+        self.assertIn('[아이템 보상 임무 · 사령부요원]', reply)
+        self.assertIn('D18 |', reply)
+        self.assertIn('확정 보상: 1개', reply)
+        self.assertEqual(reply, self.catalog.reward_reply('사령부 요원'))
+
     def test_usage_unknown_and_ambiguous_names(self):
-        self.assertEqual(self.catalog.reward_reply(' '), '사용법: !보상 장비명')
+        self.assertEqual(self.catalog.reward_reply(' '), '사용법: !보상 장비명/아이템명')
         self.assertIn('장비를 찾지 못했습니다', self.catalog.reward_reply('없는장비xyz'))
         reply = self.catalog.reward_reply('소나')
         self.assertIn('장비를 선택해 주세요', reply)
