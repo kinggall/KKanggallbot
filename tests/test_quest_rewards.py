@@ -80,6 +80,17 @@ class RewardTests(unittest.TestCase):
         self.assertIn('확정 보상: 1개', reply)
         self.assertEqual(reply, self.catalog.reward_reply('사령부 요원'))
 
+    def test_special_item_aliases_and_excluded_common_materials(self):
+        for query, canonical in (('캐터펄트','시제갑판 캐터펄트'),
+                                 ('카타펄트','시제갑판 캐터펄트'), ('상보','전투상보'),
+                                 ('공창자원','공창자원')):
+            reply = self.catalog.reward_reply(query)
+            self.assertEqual(reply, self.catalog.reward_reply(canonical))
+            self.assertIn('[아이템 보상 임무 ·', reply)
+            self.assertIn('상세 조회:', reply)
+        for query in ('훈장','포공자재','항공자재','신형포공병장자재','신형항공병장자재'):
+            self.assertIn('검색에서 제외', self.catalog.reward_reply(query))
+
     def test_usage_unknown_and_ambiguous_names(self):
         self.assertEqual(self.catalog.reward_reply(' '), '사용법: !보상 장비명/아이템명')
         self.assertIn('장비를 찾지 못했습니다', self.catalog.reward_reply('없는장비xyz'))

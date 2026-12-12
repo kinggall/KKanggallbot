@@ -41,6 +41,11 @@ INVENTORY = {1: "고속수복재", 2: "고속건조재", 3: "개발자재", 4: "
              96: "호박", 97: "테루테루보즈", 98: "바다색 리본", 99: "흰 어깨띠",
              100: "해외함 최신기술", 101: "야간숙련탑승원", 102: "항공특별증가식",
              103: "공창확장키", 104: "공창자원", 105: "격납고 증설"}
+REWARD_ITEM_ALIASES = {
+    '캐터펄트': 65, '카타펄트': 65, '시제갑판카타펄트': 65,
+    '상보': 78, '포공자재': 75, '항공자재': 77,
+}
+REWARD_ITEM_EXCLUDED = {57, 75, 77}
 RESOURCES = ("연료", "탄약", "강재", "보키")
 FEATURES = {1: "제2함대 개방", 2: "제3함대 개방", 3: "제4함대 개방", 4: "개수공창 개방",
             6: "중부해역 기지항공대 개방", 8: "남서해역 기지항공대 개방"}
@@ -523,12 +528,18 @@ class QuestCatalog:
         query = query.strip()
         if not query:
             return "사용법: !보상 장비명/아이템명"
-        ids = self.equipment.search(query)
+        item_aliases = {normalized(name): key for name, key in REWARD_ITEM_ALIASES.items()}
+        item_aliases.update({normalized(name): key for key, name in INVENTORY.items()})
+        requested_item = item_aliases.get(normalized(query))
+        if requested_item in REWARD_ITEM_EXCLUDED:
+            return f'{INVENTORY[requested_item]}은 보상 검색에서 제외된 아이템입니다.'
+        ids = [] if requested_item is not None else self.equipment.search(query)
         inventory_names = {int(key): INVENTORY.get(int(key), value)
                            for key, value in self.labels['inventory'].items()}
         inventory_names.update(INVENTORY)
-        inventory_ids = [key for key, value in inventory_names.items()
-                         if normalized(value) == normalized(query)] if not ids else []
+        inventory_ids = ([requested_item] if requested_item is not None else
+                         [key for key, value in inventory_names.items()
+                          if key not in REWARD_ITEM_EXCLUDED and normalized(value) == normalized(query)]) if not ids else []
         inventory = len(inventory_ids) == 1
         if inventory:
             ids = inventory_ids
