@@ -25,6 +25,15 @@ NOTICE = '''[칸무스 퀴즈 · 마지막 피버타임]
 진행 중인 마지막 문제를 마친 뒤 최종 순위를 발표합니다.'''
 
 
+REMINDER = '''🔥 시즌1 마지막 퀴즈 피버타임 진행 중!
+오늘 22시까지 횟수·대기시간 제한 없이 참여할 수 있습니다.
+참여: !퀴즈'''
+REMINDERS = (
+    (START.replace(hour=18), 'reminder18'),
+    (START.replace(hour=21), 'reminder21'),
+)
+
+
 def initialize(db):
     db.execute('CREATE TABLE IF NOT EXISTS quiz_finale (room TEXT PRIMARY KEY, leaders TEXT NOT NULL)')
     db.execute('CREATE TABLE IF NOT EXISTS quiz_finale_notices (kind TEXT PRIMARY KEY, status TEXT NOT NULL)')
@@ -80,6 +89,11 @@ def tick(service, send):
         leaders(db, ROOM, now)
         if now < END:
             kind, message = 'start', NOTICE
+            # Only the latest notice is relevant after a delayed startup.
+            # Never send a backlog of the start and both reminders together.
+            for scheduled, reminder_kind in REMINDERS:
+                if now >= scheduled:
+                    kind, message = reminder_kind, REMINDER
         else:
             row = db.execute('SELECT state FROM rooms WHERE room=?', (ROOM,)).fetchone()
             active = json.loads(row[0]).get('active') if row else None

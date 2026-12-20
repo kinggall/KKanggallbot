@@ -42,6 +42,33 @@ class FinaleTests(unittest.TestCase):
         self.assertNotIn('순위',finale.NOTICE.split('22시')[0])
         self.assertNotIn('상한',finale.NOTICE)
 
+    def test_two_kst_reminders_once_each_even_after_restart(self):
+        from datetime import timezone
+        send=Mock()
+        finale.tick(self.service,send)
+        for scheduled,_ in finale.REMINDERS:
+            self.now=(scheduled-timedelta(seconds=1)).astimezone(timezone.utc)
+            finale.tick(self.service,send)
+            previous=send.call_count
+            self.now=scheduled.astimezone(timezone.utc)
+            finale.tick(self.service,send)
+            self.assertEqual(send.call_count,previous+1)
+            self.assertEqual(send.call_args.args,(finale.ROOM,finale.REMINDER))
+            self.service=QuizService(self.catalog,self.path,lambda:self.now)
+            finale.tick(self.service,send)
+            self.assertEqual(send.call_count,previous+1)
+        self.assertEqual(send.call_count,3)
+
+    def test_late_start_sends_latest_reminder_without_backlog(self):
+        self.now=finale.START.replace(hour=21,minute=10)
+        send=Mock()
+        finale.tick(self.service,send)
+        finale.tick(self.service,send)
+        send.assert_called_once_with(finale.ROOM,finale.REMINDER)
+        with sqlite3.connect(self.path) as db:
+            self.assertEqual(db.execute('SELECT kind FROM quiz_finale_notices').fetchall(),
+                             [('reminder21',)])
+
     def test_fever_removes_quota_and_cooldowns_and_counts_all_wins(self):
         self.assertIn('피버타임',self.send('!퀴즈'))
         for n in range(8):
