@@ -1,5 +1,5 @@
 import unittest
-from scripts.collect_maintenance_oembed import collect, extract_oembed, post_id
+from scripts.collect_maintenance_oembed import collect, extract_oembed, post_id, canonical_quote_url
 
 
 def embed(pid, text, date='November 24, 2026', author='KanColle_STAFF'):
@@ -18,6 +18,19 @@ class OEmbedTests(unittest.TestCase):
         result=collect(data.__getitem__,links.__getitem__,['https://x.com/KanColle_STAFF/status/100'],'2026-11-24',2)
         self.assertEqual([p['number'] for p in result['posts']],[1,2])
         self.assertEqual(result['missing_numbers'],[])
+
+    def test_generic_official_redirect_still_requires_verified_oembed_author(self):
+        url = canonical_quote_url('https://twitter.com/i/status/101')
+        self.assertEqual(url, 'https://x.com/KanColle_STAFF/status/101')
+        self.assertEqual(canonical_quote_url('https://example.com/i/status/101'),
+                         'https://example.com/i/status/101')
+        with self.assertRaises(ValueError):
+            extract_oembed(embed('101', '01▼Foreign', author='other'), post_id(url))
+
+    def test_first_announcement_number_after_intro_is_collected(self):
+        row, _ = extract_oembed(embed('101', '点検のお知らせです。<br>01▼最初の告知'), '101')
+        self.assertEqual(row['number'], 1)
+        self.assertTrue(row['text'].startswith('点検のお知らせ'))
 
     def test_missing_numbers_and_ellipsis_remain_explicit(self):
         result=collect(lambda pid:embed(pid,'02▼Second…'),lambda _:None,

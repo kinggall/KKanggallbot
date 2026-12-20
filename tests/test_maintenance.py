@@ -140,10 +140,12 @@ class MaintenanceTests(unittest.TestCase):
                 response = bot.app.test_client().post('/webhook', json={'msg': command, 'json': {'chat_id': 'room'}})
                 self.assertEqual(response.status_code, 200)
                 text = send.call_args.kwargs['json']['data']
-                self.assertIn('[멘테 · 2026-11-24]', text)
+                self.assertIn('[멘테 · 2026-12-18]', text)
                 self.assertNotIn('원문 미확보', text)
-                self.assertIn('수뢰전대 숙련견시원', text)
-                self.assertNotIn('공식 임베드에 말줄임', text)
+                self.assertIn('토키츠카제 개2', text)
+                self.assertIn('이58 개초', text)
+                self.assertIn('영식 소형수상기', text)
+                self.assertIn('공식 임베드에 말줄임', text)
                 self.assertNotIn('gall.dcinside', text)
 
 

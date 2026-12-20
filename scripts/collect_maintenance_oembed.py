@@ -21,6 +21,15 @@ def post_id(url):
     return match[1]
 
 
+def canonical_quote_url(location):
+    parsed = urlparse(location)
+    generic = re.fullmatch(r'/i/status/(\d+)/?', parsed.path)
+    if parsed.scheme == 'https' and parsed.hostname in ('x.com', 'twitter.com', 'www.x.com', 'www.twitter.com') and generic:
+        # The next oEmbed response must still verify the actual author.
+        return PROFILE + '/status/' + generic[1]
+    return location
+
+
 def extract_oembed(data, pid):
     author = urlparse(data.get('author_url', ''))
     if author.hostname not in ('twitter.com', 'x.com') or author.path.strip('/').casefold() != ACCOUNT.casefold():
@@ -35,7 +44,7 @@ def extract_oembed(data, pid):
         raise ValueError('Missing official embed body or date')
     date = datetime.strptime(stamps[-1].get_text(' ', strip=True), '%B %d, %Y').date().isoformat()
     text = body.get_text('\n', strip=True)
-    number = re.match(r'^(\d{1,3})[▼▽]', text)
+    number = re.search(r'^(\d{1,3})[▼▽]', text, re.M)
     row = {'number': int(number[1]) if number else None, 'id': pid, 'date': date,
            'url': PROFILE + '/status/' + pid, 'text': text}
     return row, [a['href'] for a in body.select('a[href]')]
@@ -119,7 +128,8 @@ def main():
     def short(url):
         response = get(url)
         if response.status_code in (301, 302, 303, 307, 308):
-            return response.headers.get('Location', '')
+            location = response.headers.get('Location', '')
+            return canonical_quote_url(location)
         response.raise_for_status()
         return ''
 
