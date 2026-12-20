@@ -12,6 +12,7 @@ import random
 import sqlite3
 import unicodedata
 
+import quiz_finale
 from equipment_lookup import normalize
 from initial_equipment import InitialEquipmentCatalog
 
@@ -194,7 +195,7 @@ class QuizCatalog:
 def render(active):
     q = active['question']
     nation = '일본' if q['nation'] == '일본' else '해외'
-    title = '[칸무스 보너스 퀴즈]' if active.get('bonus') else f"[칸무스 퀴즈 · {active['number']}/{active.get('limit',10)}]"
+    title = '[칸무스 퀴즈 · 피버타임]' if active.get('fever') else '[칸무스 보너스 퀴즈]' if active.get('bonus') else f"[칸무스 퀴즈 · {active['number']}/{active.get('limit',10)}]"
     lines = [title, '',
              f"· ({q['stage']}) 함종: {q['kind']} / 국적: {nation}"]
     equipment = ' / '.join(q['equipment'])
@@ -259,6 +260,7 @@ class QuizService:
         self.now = now or (lambda: datetime.now(KST))
         self.database.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.database)) as db, db:
+            quiz_finale.initialize(db)
             db.execute('CREATE TABLE IF NOT EXISTS rooms (room TEXT PRIMARY KEY, state TEXT NOT NULL)')
             db.execute('CREATE TABLE IF NOT EXISTS scores (room TEXT, player TEXT, name TEXT, points INTEGER, PRIMARY KEY(room,player))')
             db.execute('CREATE TABLE IF NOT EXISTS score_query_times (room TEXT, player TEXT, last_at REAL NOT NULL, PRIMARY KEY(room,player))')
@@ -330,8 +332,12 @@ class QuizService:
     def dispatch(self, db, command, answer, room, player, name, state, now=None):
         now = now or self.now()
         active = state['active']
+        fixed = quiz_finale.leaders(db, room, now)
+        finale = room == quiz_finale.ROOM and now >= quiz_finale.START
+        fever = finale and (now < quiz_finale.END or bool(active))
         if command in ('!퀴즈점수', '!퀴즈순위', '!퀴즈랭킹'):
-            return ranking_text(db, room)
+            text = ranking_text(db, room)
+            return quiz_finale.final_ranking(text) if finale and now >= quiz_finale.END and not active else text
         if command in ('!내점수', '!ㄵㅅ', '!ㄴㅈㅅ'):
             if not player or player.startswith('name:'):
                 return '참가자 정보를 확인할 수 없어 나의 점수를 조회하지 못했습니다.'
@@ -345,14 +351,14 @@ class QuizService:
             wins = daily.get('wins', {}).get(player, 0)
             score = db.execute('SELECT points FROM scores WHERE room=? AND player=?', (room, player)).fetchone()
             rank = answer_rank(db, room, player)
-            complete = answer_complete(rank, wins)
-            bonus = answer_penalty_step(rank) * wins
+            complete = answer_complete(rank, wins) and not finale
+            bonus = 0 if fever else answer_penalty_step(rank) * wins
             lines = ['[나의 퀴즈 점수]', f"· 오늘의 정답: {wins}개" + ('(완료)' if complete else ''),
                      f'· 누적 점수: {score[0] if score else 0}점']
             if complete:
                 lines.append('· 정답 제출 : 오늘 참여 완료')
             else:
-                seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
+                seconds = 0 if fever else answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
                 lines.append(f'· 적용 쿨타임 : {seconds}초')
                 if active:
                     remaining = answer_wait(active, player, now.timestamp(), bonus, seconds)
@@ -361,15 +367,17 @@ class QuizService:
         if command in ('!퀴즈', '!보너스퀴즈'):
             if active:
                 return render(active)
+            if finale and now >= quiz_finale.END:
+                return '시즌1이 종료되었습니다.'
             limit = quota_limit(now)
             bonus_question = command == '!보너스퀴즈'
-            if not bonus_question and state['count'] >= limit:
+            if not fever and not bonus_question and state['count'] >= limit:
                 return (f'✔️ 퀴즈 {limit}회를 모두 사용했습니다.\n✔️ 연습전 시간에 초기화됩니다.\n'
                         '✔️ 핫타임에 5회씩 추가됩니다.\n'
                         '    (18·21·24시에 각 5회 추가)\n'
                         '✔️ 나의 점수 보기: !내점수')
             usage = None
-            if not bonus_question and room == PERSONAL_START_ROOM_ID:
+            if not fever and not bonus_question and room == PERSONAL_START_ROOM_ID:
                 if not player or player.startswith('name:'):
                     return '참가자 정보를 확인할 수 없어 새 문제를 출제하지 못했습니다.'
                 period, personal_limit = personal_start_period(now, state['count'])
@@ -383,16 +391,19 @@ class QuizService:
             if usage is not None:
                 usage['players'][player] = used + 1
                 state['personal_starts'] = usage
-            if not bonus_question:
+            if not fever and not bonus_question:
                 state['count'] += 1
             state['recent'] = [*state['recent'], question['family']][-30:]
-            state['active'] = dict(bonus=bonus_question, question=question, number=state['count'], wrong=0, seen=[], cooldowns={},
+            state['active'] = dict(fever=fever, bonus=bonus_question, question=question, number=state['count'], wrong=0, seen=[], cooldowns={},
                                    limit=limit, quota_period=state['period'], issued_at=now.timestamp())
             return render(state['active'])
         daily = state.get('answer_penalties' if room == RANKED_COOLDOWN_ROOM_ID else 'daily_answers', {})
         wins = daily.get('wins', {}).get(player, 0)
         rank = answer_rank(db, room, player)
-        if answer_complete(rank, wins):
+        cap = quiz_finale.ceiling(db, fixed, player) if finale else None
+        if finale and (not active or (cap is not None and quiz_finale.points(db, player) >= cap)):
+            return None
+        if not finale and answer_complete(rank, wins):
             return None  # Intentionally silent, including malformed/incorrect attempts.
         if not active:
             return '✔️ 진행 중인 문제가 없습니다.\n✔️ !퀴즈로 시작해 주세요.'
@@ -406,8 +417,8 @@ class QuizService:
         timestamp = self.now().timestamp()
         cooldowns = active.setdefault('cooldowns', {})
         penalties = state.get('answer_penalties', {})
-        bonus = answer_penalty_step(rank) * wins
-        seconds = answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
+        bonus = 0 if fever else answer_penalty_step(rank) * wins
+        seconds = 0 if fever else answer_cooldown(db, room, player, state.get('room_name', ''), bonus)
         wait = answer_wait(active, player, timestamp, bonus, seconds)
         if wait > 0:
             if room == RANKED_COOLDOWN_ROOM_ID:
@@ -441,6 +452,10 @@ class QuizService:
                 wins[player] = wins.get(player, 0) + 1
             state['active'] = None
             reply = f"🎉 {name[:100]}님 정답!\n정답: {q['name']}\n\n+1점 · 누적 {points}점"
+            if finale:
+                if cap is not None and points >= cap:
+                    reply += '\n✔️ 현재 획득 가능한 점수에 도달했습니다.'
+                return reply
             completed = answer_complete(answer_rank(db, room, player), daily['wins'].get(player, 0))
             if completed:
                 reply += '\n✔️ 오늘 정답 5회 완료'

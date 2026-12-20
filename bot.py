@@ -2002,5 +2002,7 @@ def home():
 
 
 if __name__ == "__main__":
+    import quiz_finale
+    quiz_finale.start_worker(ship_quiz.service, IRIS_REPLY_URL)
     KANLOG_DROPS.start()
     app.run(host="0.0.0.0", port=5000)
