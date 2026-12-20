@@ -47,9 +47,9 @@ def cost_at(costs, target):
             merged_materials(result.get("equips", [])), merged_materials(result.get("consumable", [])))
 
 
-def star_ranges(costs):
+def star_ranges(costs, max_level=10):
     ranges = []
-    for current in range(10):
+    for current in range(max_level):
         value = cost_at(costs, current + 1)
         if ranges and ranges[-1][2] == value:
             start, _, old = ranges[-1]
@@ -61,6 +61,8 @@ def star_ranges(costs):
 
 class ImprovementCatalog:
     def __init__(self, root):
+        path = root / 'data/improvement_updates_20261218.json'
+        self.pending_helpers = json.loads(path.read_text())['pending_helpers'] if path.exists() else []
         self.equipment = equipment_lookup.EquipmentCatalog(root)
         rows = json.loads((root / "data/equipment_upgrades.json").read_text(encoding="utf-8-sig"))
         self.upgrades = {row["eq_id"]: row for row in rows}
@@ -153,12 +155,15 @@ class ImprovementCatalog:
             costs = route["costs"]
             key = tuple(cost_at(costs, t) for t in range(1, 11))
             schedules.setdefault(key, []).append(route)
+        max_level = self.upgrades[item_id].get('max_upg_lvl', 10)
         lines = [name]
+        if max_level < 10:
+            lines.append(f'· 개수 상한: ★{max_level}')
         for index, group in enumerate(schedules.values(), 1):
             if len(schedules) > 1:
                 lines.extend(("", f"[개수 경로 {index}]"))
             costs = group[0]["costs"]
-            for start, end, cost in star_ranges(costs):
+            for start, end, cost in star_ranges(costs, max_level):
                 stars = f"★{start}" if start == end else f"★{start}~{end}"
                 lines.append(f"{stars} - {self.cost_text(cost)}")
                 lines.extend(self.material_lines(cost))
@@ -180,6 +185,11 @@ class ImprovementCatalog:
             lines.extend(self.helpers_text([route], ship_names, ship_forms))
         if not conversions:
             lines.extend(("", "※ 개수변환 정보 없음"))
+        for pending in self.pending_helpers:
+            if pending['equipment_id'] == item_id:
+                labels = ' / '.join(ship_names.get(sid, f'함선 #{sid}') for sid in pending['ship_ids'])
+                limit = f" · ★{pending['max_level']}까지" if pending.get('max_level') else ''
+                lines.extend(['', f'· 공식 추가 2번함: {labels}{limit}', '  요일·상세 개수 조건 확인 중'])
         return "\n".join(lines)
 
     def reply(self, query, ship_names, ship_forms=None):
@@ -209,11 +219,20 @@ class ImprovementCatalog:
             by_days = defaultdict(list)
             for ship_id, days in by_form.items():
                 by_days[frozenset(days)].append(ship_id)
-            lines.append(f"· {self.item_name(item_id)}")
+            max_level = row.get('max_upg_lvl', 10)
+            limit = f' (★{max_level}까지)' if max_level < 10 else ''
+            lines.append(f"· {self.item_name(item_id)}{limit}")
             for days, ids in sorted(by_days.items(), key=lambda entry: min(forms[i][2] for i in entry[1])):
                 stages = '/'.join(forms[i][1] for i in sorted(ids, key=lambda i: (forms[i][2], i)))
                 weekdays = ''.join(DAYS[d] for d in DAY_ORDER if d in days)
                 lines.append(f"  - {stages} ({weekdays or '요일 미등록'})")
+        for pending in self.pending_helpers:
+            ids = set(pending['ship_ids']) & forms.keys()
+            if ids:
+                stages = '/'.join(forms[i][1] for i in sorted(ids))
+                limit = f" · ★{pending['max_level']}까지" if pending.get('max_level') else ''
+                lines.extend([f"· {self.item_name(pending['equipment_id'])}{limit}",
+                              f'  - {stages} (공식 추가 확인 / 요일·상세 조건 확인 중)'])
         if len(lines) == 1:
             lines.append('· 등록된 2번함 개수 정보가 없습니다.')
         return '\n'.join(lines)

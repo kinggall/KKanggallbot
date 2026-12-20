@@ -427,7 +427,7 @@ class QuestCatalog:
 
     def detail(self, key):
         row = self.items[key]
-        tags = ('기간한정/' if row.get('limited') else '') + FREQUENCY[row["frequency"]] + ("/종료" if row.get("unavailable") else "")
+        tags = ('기간한정/' if row.get('limited') and FREQUENCY[row['frequency']] != '기간한정' else '') + FREQUENCY[row["frequency"]] + ("/종료" if row.get("unavailable") else "")
         lines = [f"{row['wiki_id']}: {clean(row['name_ko'])} ({tags})", "", "[임무 내용]"]
         if row["frequency"] in ("special1", "special2"):
             lines.append("· 출현: 날짜 끝자리 " + ("3/7/0" if row["frequency"] == "special1" else "2/8"))
@@ -482,6 +482,8 @@ class QuestCatalog:
         if before:
             suffix = "(검증중)" if row.get("prereqs_unverified") else ""
             lines.extend(["", "[선행임무]" + suffix, " + ".join(before)])
+        elif row.get('prerequisite_incomplete'):
+            lines.extend(['', '[선행임무]', '확인 중'])
         after = sorted((self.items[i]["wiki_id"] for i in self.after[key]), key=natural_code)
         if after:
             lines.extend(["", "[후속임무]", " / ".join(after)])

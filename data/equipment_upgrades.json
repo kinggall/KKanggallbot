@@ -155,7 +155,8 @@
       280,
       282,
       297,
-      470
+      470,
+      579
     ]
   },
   {
@@ -558,7 +559,8 @@
           {
             "ship_ids": [
               61,
-              264
+              264,
+              753
             ],
             "days": [
               0,
@@ -1070,8 +1072,7 @@
             "ship_ids": [
               124,
               129,
-              503,
-              508
+              503
             ],
             "days": [
               0,
@@ -1113,7 +1114,8 @@
           },
           {
             "ship_ids": [
-              488
+              488,
+              750
             ],
             "days": [
               2,
@@ -1140,6 +1142,15 @@
               2,
               3,
               4
+            ]
+          },
+          {
+            "ship_ids": [
+              508
+            ],
+            "days": [
+              6,
+              0
             ]
           }
         ],
@@ -1588,7 +1599,8 @@
       285,
       400,
       440,
-      213
+      213,
+      580
     ]
   },
   {
@@ -1741,6 +1753,15 @@
           {
             "ship_ids": [
               1071
+            ],
+            "days": [
+              6,
+              0
+            ]
+          },
+          {
+            "ship_ids": [
+              755
             ],
             "days": [
               6,
@@ -2811,7 +2832,7 @@
           },
           "p2": {
             "devmats": 3,
-            "devmats_sli": 5,
+            "devmats_sli": 4,
             "screws": 2,
             "screws_sli": 3,
             "equips": [
@@ -2824,9 +2845,9 @@
           },
           "conv": {
             "devmats": 4,
-            "devmats_sli": 7,
+            "devmats_sli": 6,
             "screws": 3,
-            "screws_sli": 5,
+            "screws_sli": 4,
             "equips": [
               {
                 "id": 25,
@@ -3167,6 +3188,80 @@
             "consumable": []
           }
         }
+      },
+      {
+        "convert": {
+          "id_after": 469,
+          "lvl_after": 0
+        },
+        "helpers": [
+          {
+            "ship_ids": [
+              750
+            ],
+            "days": [
+              4,
+              5,
+              6,
+              0,
+              1
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 90,
+          "ammo": 20,
+          "steel": 0,
+          "baux": 300,
+          "p1": {
+            "devmats": 4,
+            "devmats_sli": 6,
+            "screws": 2,
+            "screws_sli": 3,
+            "equips": [
+              {
+                "id": 25,
+                "eq_count": 1
+              }
+            ],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 5,
+            "devmats_sli": 8,
+            "screws": 3,
+            "screws_sli": 5,
+            "equips": [
+              {
+                "id": 25,
+                "eq_count": 2
+              }
+            ],
+            "consumable": []
+          },
+          "conv": {
+            "devmats": 15,
+            "devmats_sli": 24,
+            "screws": 10,
+            "screws_sli": 16,
+            "equips": [
+              {
+                "id": 102,
+                "eq_count": 1
+              }
+            ],
+            "consumable": [
+              {
+                "id": 77,
+                "eq_count": 1
+              },
+              {
+                "id": 104,
+                "eq_count": 3
+              }
+            ]
+          }
+        }
       }
     ],
     "convert_to": [
@@ -3177,6 +3272,10 @@
       {
         "id_after": 59,
         "lvl_after": 2
+      },
+      {
+        "id_after": 469,
+        "lvl_after": 0
       }
     ],
     "upgrade_for": [
@@ -3196,6 +3295,7 @@
       370,
       371,
       414,
+      469,
       471,
       522,
       523,
@@ -3457,6 +3557,33 @@
               0,
               6
             ]
+          },
+          {
+            "ship_ids": [
+              498
+            ],
+            "days": [
+              2,
+              3,
+              1
+            ]
+          },
+          {
+            "ship_ids": [
+              46,
+              246
+            ],
+            "days": [
+              5
+            ]
+          },
+          {
+            "ship_ids": [
+              757
+            ],
+            "days": [
+              5
+            ]
           }
         ],
         "costs": {
@@ -3569,7 +3696,9 @@
             "days": [
               4,
               5,
-              6
+              6,
+              3,
+              0
             ]
           },
           {
@@ -3577,10 +3706,10 @@
               498
             ],
             "days": [
-              5,
-              6,
-              0,
-              4
+              4,
+              2,
+              3,
+              1
             ]
           },
           {
@@ -3597,14 +3726,6 @@
               5,
               6,
               0
-            ]
-          },
-          {
-            "ship_ids": [
-              229
-            ],
-            "days": [
-              3
             ]
           }
         ],
@@ -3871,6 +3992,28 @@
             ],
             "days": [
               4
+            ]
+          },
+          {
+            "ship_ids": [
+              753
+            ],
+            "days": [
+              2,
+              3,
+              1
+            ]
+          },
+          {
+            "ship_ids": [
+              264
+            ],
+            "days": [
+              2,
+              3,
+              4,
+              5,
+              1
             ]
           }
         ],
@@ -4169,8 +4312,7 @@
               50
             ],
             "days": [
-              2,
-              3
+              2
             ]
           },
           {
@@ -5996,6 +6138,7 @@
     ],
     "upgrade_for": [
       421,
+      466,
       474,
       570
     ]
@@ -6793,7 +6936,8 @@
               5,
               6,
               0,
-              1
+              1,
+              2
             ]
           }
         ],
@@ -7167,7 +7311,6 @@
               508
             ],
             "days": [
-              2,
               5,
               6
             ]
@@ -7197,7 +7340,6 @@
               503
             ],
             "days": [
-              2,
               5,
               6,
               0
@@ -7841,14 +7983,32 @@
             "ship_ids": [
               543,
               135,
-              304,
-              743
+              304
             ],
             "days": [
               3,
               0,
               1,
               2
+            ]
+          },
+          {
+            "ship_ids": [
+              743
+            ],
+            "days": [
+              0,
+              1
+            ]
+          },
+          {
+            "ship_ids": [
+              752
+            ],
+            "days": [
+              4,
+              5,
+              6
             ]
           }
         ],
@@ -8132,7 +8292,8 @@
               264,
               13,
               207,
-              195
+              195,
+              753
             ],
             "days": [
               1,
@@ -9199,7 +9360,8 @@
           },
           {
             "ship_ids": [
-              488
+              488,
+              750
             ],
             "days": [
               2,
@@ -9970,6 +10132,17 @@
               5,
               6
             ]
+          },
+          {
+            "ship_ids": [
+              751
+            ],
+            "days": [
+              5,
+              6,
+              0,
+              1
+            ]
           }
         ],
         "costs": {
@@ -10007,7 +10180,9 @@
       }
     ],
     "convert_to": [],
-    "upgrade_for": []
+    "upgrade_for": [
+      25
+    ]
   },
   {
     "eq_id": 103,
@@ -10536,6 +10711,15 @@
               1,
               2,
               3
+            ]
+          },
+          {
+            "ship_ids": [
+              757
+            ],
+            "days": [
+              6,
+              0
             ]
           }
         ],
@@ -12230,7 +12414,8 @@
             "ship_ids": [
               649,
               345,
-              424
+              424,
+              752
             ],
             "days": [
               4,
@@ -12307,6 +12492,7 @@
       74,
       142,
       210,
+      412,
       575
     ]
   },
@@ -14539,7 +14725,8 @@
           {
             "ship_ids": [
               127,
-              399
+              399,
+              754
             ],
             "days": [
               0,
@@ -17228,6 +17415,16 @@
               4,
               5
             ]
+          },
+          {
+            "ship_ids": [
+              754
+            ],
+            "days": [
+              5,
+              6,
+              0
+            ]
           }
         ],
         "costs": {
@@ -17290,6 +17487,7 @@
     ],
     "upgrade_for": [
       211,
+      214,
       519
     ]
   },
@@ -17463,6 +17661,56 @@
       95,
       383
     ]
+  },
+  {
+    "eq_id": 214,
+    "max_upg_lvl": 4,
+    "improvement": [
+      {
+        "convert": null,
+        "helpers": [
+          {
+            "ship_ids": [
+              754
+            ],
+            "days": [
+              5,
+              6,
+              0
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 100,
+          "ammo": 320,
+          "steel": 120,
+          "baux": 120,
+          "p1": {
+            "devmats": 12,
+            "devmats_sli": 14,
+            "screws": 8,
+            "screws_sli": 9,
+            "equips": [
+              {
+                "id": 210,
+                "eq_count": 2
+              }
+            ],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 0,
+            "devmats_sli": 0,
+            "screws": 0,
+            "screws_sli": 0,
+            "equips": [],
+            "consumable": []
+          }
+        }
+      }
+    ],
+    "convert_to": [],
+    "upgrade_for": []
   },
   {
     "eq_id": 215,
@@ -17651,8 +17899,7 @@
             "days": [
               1,
               2,
-              3,
-              4
+              3
             ]
           },
           {
@@ -17660,10 +17907,9 @@
               509
             ],
             "days": [
-              2,
-              3,
-              4,
-              5
+              5,
+              6,
+              0
             ]
           }
         ],
@@ -17754,7 +18000,6 @@
               503
             ],
             "days": [
-              2,
               5,
               6,
               0
@@ -18371,6 +18616,17 @@
               4,
               5,
               6
+            ]
+          },
+          {
+            "ship_ids": [
+              750
+            ],
+            "days": [
+              5,
+              6,
+              0,
+              1
             ]
           }
         ],
@@ -19203,13 +19459,23 @@
         "helpers": [
           {
             "ship_ids": [
-              488
+              488,
+              750
             ],
             "days": [
               0,
               4,
               5,
               6
+            ]
+          },
+          {
+            "ship_ids": [
+              751
+            ],
+            "days": [
+              2,
+              3
             ]
           }
         ],
@@ -20478,8 +20744,7 @@
           },
           {
             "ship_ids": [
-              490,
-              498
+              490
             ],
             "days": [
               3,
@@ -20496,6 +20761,17 @@
               4,
               5,
               6
+            ]
+          },
+          {
+            "ship_ids": [
+              498
+            ],
+            "days": [
+              4,
+              5,
+              6,
+              0
             ]
           }
         ],
@@ -20596,6 +20872,36 @@
               2,
               3,
               4
+            ]
+          },
+          {
+            "ship_ids": [
+              980
+            ],
+            "days": [
+              5,
+              6,
+              0
+            ]
+          },
+          {
+            "ship_ids": [
+              755
+            ],
+            "days": [
+              5,
+              6,
+              0
+            ]
+          },
+          {
+            "ship_ids": [
+              756
+            ],
+            "days": [
+              5,
+              6,
+              0
             ]
           }
         ],
@@ -20770,6 +21076,17 @@
               6,
               0,
               4
+            ]
+          },
+          {
+            "ship_ids": [
+              752
+            ],
+            "days": [
+              2,
+              3,
+              0,
+              1
             ]
           }
         ],
@@ -21926,8 +22243,7 @@
           },
           {
             "ship_ids": [
-              543,
-              743
+              543
             ],
             "days": [
               4,
@@ -22018,6 +22334,43 @@
               2,
               3,
               4
+            ]
+          },
+          {
+            "ship_ids": [
+              743
+            ],
+            "days": [
+              5,
+              6
+            ]
+          },
+          {
+            "ship_ids": [
+              980
+            ],
+            "days": [
+              5,
+              6,
+              0
+            ]
+          },
+          {
+            "ship_ids": [
+              755
+            ],
+            "days": [
+              5
+            ]
+          },
+          {
+            "ship_ids": [
+              756
+            ],
+            "days": [
+              5,
+              6,
+              0
             ]
           }
         ],
@@ -22766,7 +23119,8 @@
             ],
             "days": [
               4,
-              1
+              1,
+              2
             ]
           }
         ],
@@ -23466,6 +23820,83 @@
     ]
   },
   {
+    "eq_id": 305,
+    "max_upg_lvl": 4,
+    "improvement": [
+      {
+        "convert": null,
+        "helpers": [
+          {
+            "ship_ids": [
+              536,
+              381,
+              534
+            ],
+            "days": [
+              3,
+              4,
+              6
+            ]
+          },
+          {
+            "ship_ids": [
+              889,
+              382,
+              522
+            ],
+            "days": [
+              3,
+              1,
+              2
+            ]
+          },
+          {
+            "ship_ids": [
+              380,
+              529,
+              521,
+              526
+            ],
+            "days": [
+              5,
+              6,
+              0
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 220,
+          "ammo": 300,
+          "steel": 0,
+          "baux": 370,
+          "p1": {
+            "devmats": 8,
+            "devmats_sli": 9,
+            "screws": 4,
+            "screws_sli": 5,
+            "equips": [
+              {
+                "id": 391,
+                "eq_count": 1
+              }
+            ],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 0,
+            "devmats_sli": 0,
+            "screws": 0,
+            "screws_sli": 0,
+            "equips": [],
+            "consumable": []
+          }
+        }
+      }
+    ],
+    "convert_to": [],
+    "upgrade_for": []
+  },
+  {
     "eq_id": 307,
     "improvement": [],
     "convert_to": [],
@@ -23711,9 +24142,6 @@
               1040
             ],
             "days": [
-              5,
-              6,
-              0,
               1,
               2,
               3,
@@ -25806,6 +26234,56 @@
     "upgrade_for": []
   },
   {
+    "eq_id": 366,
+    "max_upg_lvl": 4,
+    "improvement": [
+      {
+        "convert": null,
+        "helpers": [
+          {
+            "ship_ids": [
+              743
+            ],
+            "days": [
+              2,
+              3,
+              4
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 30,
+          "ammo": 80,
+          "steel": 100,
+          "baux": 50,
+          "p1": {
+            "devmats": 7,
+            "devmats_sli": 8,
+            "screws": 6,
+            "screws_sli": 7,
+            "equips": [
+              {
+                "id": 553,
+                "eq_count": 1
+              }
+            ],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 0,
+            "devmats_sli": 0,
+            "screws": 0,
+            "screws_sli": 0,
+            "equips": [],
+            "consumable": []
+          }
+        }
+      }
+    ],
+    "convert_to": [],
+    "upgrade_for": []
+  },
+  {
     "eq_id": 367,
     "improvement": [
       {
@@ -26224,7 +26702,8 @@
             ],
             "days": [
               3,
-              4
+              4,
+              2
             ]
           }
         ],
@@ -27029,6 +27508,7 @@
     "upgrade_for": [
       64,
       99,
+      305,
       552
     ]
   },
@@ -28123,6 +28603,67 @@
                 "eq_count": 1
               }
             ],
+            "consumable": []
+          }
+        }
+      }
+    ],
+    "convert_to": [],
+    "upgrade_for": []
+  },
+  {
+    "eq_id": 412,
+    "max_upg_lvl": 4,
+    "improvement": [
+      {
+        "convert": null,
+        "helpers": [
+          {
+            "ship_ids": [
+              752
+            ],
+            "days": [
+              2,
+              3,
+              0,
+              1
+            ]
+          },
+          {
+            "ship_ids": [
+              751
+            ],
+            "days": [
+              2,
+              3,
+              5
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 80,
+          "ammo": 80,
+          "steel": 80,
+          "baux": 80,
+          "p1": {
+            "devmats": 12,
+            "devmats_sli": 16,
+            "screws": 5,
+            "screws_sli": 8,
+            "equips": [
+              {
+                "id": 129,
+                "eq_count": 6
+              }
+            ],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 0,
+            "devmats_sli": 0,
+            "screws": 0,
+            "screws_sli": 0,
+            "equips": [],
             "consumable": []
           }
         }
@@ -30376,7 +30917,60 @@
   },
   {
     "eq_id": 466,
-    "improvement": [],
+    "max_upg_lvl": 4,
+    "improvement": [
+      {
+        "convert": null,
+        "helpers": [
+          {
+            "ship_ids": [
+              509
+            ],
+            "days": [
+              3,
+              4,
+              2
+            ]
+          },
+          {
+            "ship_ids": [
+              508
+            ],
+            "days": [
+              4,
+              5
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 420,
+          "ammo": 460,
+          "steel": 0,
+          "baux": 500,
+          "p1": {
+            "devmats": 9,
+            "devmats_sli": 11,
+            "screws": 6,
+            "screws_sli": 7,
+            "equips": [
+              {
+                "id": 52,
+                "eq_count": 1
+              }
+            ],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 0,
+            "devmats_sli": 0,
+            "screws": 0,
+            "screws_sli": 0,
+            "equips": [],
+            "consumable": []
+          }
+        }
+      }
+    ],
     "convert_to": [],
     "upgrade_for": [
       94,
@@ -30440,6 +31034,66 @@
                 "eq_count": 1
               }
             ],
+            "consumable": []
+          }
+        }
+      }
+    ],
+    "convert_to": [],
+    "upgrade_for": []
+  },
+  {
+    "eq_id": 469,
+    "max_upg_lvl": 4,
+    "improvement": [
+      {
+        "convert": null,
+        "helpers": [
+          {
+            "ship_ids": [
+              750
+            ],
+            "days": [
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "ship_ids": [
+              753
+            ],
+            "days": [
+              2,
+              3,
+              1
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 220,
+          "ammo": 160,
+          "steel": 0,
+          "baux": 390,
+          "p1": {
+            "devmats": 9,
+            "devmats_sli": 11,
+            "screws": 6,
+            "screws_sli": 7,
+            "equips": [
+              {
+                "id": 25,
+                "eq_count": 9
+              }
+            ],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 0,
+            "devmats_sli": 0,
+            "screws": 0,
+            "screws_sli": 0,
+            "equips": [],
             "consumable": []
           }
         }
@@ -32236,7 +32890,8 @@
             "days": [
               3,
               4,
-              1
+              1,
+              2
             ]
           }
         ],
@@ -33869,6 +34524,7 @@
       }
     ],
     "upgrade_for": [
+      366,
       398
     ]
   },
@@ -34496,6 +35152,170 @@
     "upgrade_for": []
   },
   {
+    "eq_id": 577,
+    "max_upg_lvl": 4,
+    "improvement": [
+      {
+        "convert": null,
+        "helpers": [
+          {
+            "ship_ids": [
+              1040
+            ],
+            "days": [
+              5,
+              6,
+              0
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 200,
+          "ammo": 360,
+          "steel": 240,
+          "baux": 200,
+          "p1": {
+            "devmats": 15,
+            "devmats_sli": 12,
+            "screws": 0,
+            "screws_sli": 0,
+            "equips": [],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 0,
+            "devmats_sli": 0,
+            "screws": 0,
+            "screws_sli": 0,
+            "equips": [],
+            "consumable": []
+          }
+        }
+      }
+    ],
+    "convert_to": [],
+    "upgrade_for": []
+  },
+  {
+    "eq_id": 579,
+    "max_upg_lvl": 4,
+    "improvement": [
+      {
+        "convert": null,
+        "helpers": [
+          {
+            "ship_ids": [
+              1058,
+              1053
+            ],
+            "days": [
+              3,
+              4,
+              5,
+              1,
+              2
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 10,
+          "ammo": 40,
+          "steel": 70,
+          "baux": 10,
+          "p1": {
+            "devmats": 3,
+            "devmats_sli": 4,
+            "screws": 1,
+            "screws_sli": 2,
+            "equips": [
+              {
+                "id": 2,
+                "eq_count": 3
+              }
+            ],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 0,
+            "devmats_sli": 0,
+            "screws": 0,
+            "screws_sli": 0,
+            "equips": [],
+            "consumable": []
+          }
+        }
+      }
+    ],
+    "convert_to": [],
+    "upgrade_for": []
+  },
+  {
+    "eq_id": 580,
+    "improvement": [
+      {
+        "convert": null,
+        "helpers": [
+          {
+            "ship_ids": [
+              1058,
+              1053
+            ],
+            "days": [
+              3,
+              4,
+              5,
+              1,
+              2
+            ]
+          }
+        ],
+        "costs": {
+          "fuel": 60,
+          "ammo": 60,
+          "steel": 80,
+          "baux": 30,
+          "p1": {
+            "devmats": 2,
+            "devmats_sli": 3,
+            "screws": 1,
+            "screws_sli": 1,
+            "equips": [],
+            "consumable": []
+          },
+          "p2": {
+            "devmats": 3,
+            "devmats_sli": 4,
+            "screws": 1,
+            "screws_sli": 3,
+            "equips": [
+              {
+                "id": 13,
+                "eq_count": 2
+              }
+            ],
+            "consumable": []
+          },
+          "extra": [
+            {
+              "levels": [
+                10
+              ],
+              "consumable": [
+                {
+                  "id": 100,
+                  "eq_count": 1
+                }
+              ],
+              "equips": []
+            }
+          ]
+        }
+      }
+    ],
+    "convert_to": [],
+    "upgrade_for": []
+  },
+  {
     "eq_id": 584,
     "improvement": [
       {
@@ -34512,7 +35332,8 @@
               5,
               6,
               0,
-              1
+              1,
+              2
             ]
           }
         ],

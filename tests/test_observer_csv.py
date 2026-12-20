@@ -30,7 +30,7 @@ class ObserverCSVTests(unittest.TestCase):
                          ('data/observer_source/ships.csv','ships_source_sha256')]:
             self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),manifest[key])
         _,ships=read_csv(ROOT/'ships.csv')
-        self.assertEqual(sum(0<int(r['艦船ID'])<1500 for r in ships),870)
+        self.assertEqual(sum(0<int(r['艦船ID'])<1500 for r in ships),875)
         by_id={r['艦船ID']:r for r in ships}
         self.assertEqual(by_id['951']['初期装備1'],'???')
         self.assertEqual(by_id['902']['対潜最大'],'81')

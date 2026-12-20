@@ -17,7 +17,7 @@ class RewardTests(unittest.TestCase):
     def test_alias_choices_quantity_and_stars(self):
         reply = self.catalog.reward_reply('3식 소나')
         self.assertEqual(reply, self.catalog.reward_reply('#47'))
-        for value in ('B36 |', '확정 보상: 1개', 'By6 |', '선택 보상: 2개', '★2', '획득가능 갯수 : 총 6개'):
+        for value in ('B36 |', '확정 보상: 1개', 'By6 |', '선택 보상: 2개', '★2', '획득가능 갯수 : 총 8개'):
             self.assertIn(value, reply)
 
     def test_only_equipment_rewards_and_preserve_distinct_choice_groups(self):

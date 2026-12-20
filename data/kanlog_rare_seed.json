@@ -1,20 +1,20 @@
 {
   "schema": 1,
   "source": "https://kanlog.info/rare/",
-  "source_updated": "2026/11/26 17:00:00",
-  "html_sha256": "1cd5293d098a01b833ed338f45c25a17b2f9acc9cb655ae6d703ad68e6918b45",
+  "source_updated": "2026/12/20 21:00:00",
+  "html_sha256": "923bf2cb0db68d56cff2b7363d656c34a7394617bc46af29ffb02b9072ec0410",
   "groups": {
     "전함": [
       "Littorio",
       "Roma",
+      "Nevada",
       "South Dakota",
-      "Richelieu",
       "Jean Bart"
     ],
     "항모": [
       "春日丸",
       "八幡丸",
-      "Independence",
+      "Ranger",
       "Langley",
       "Gambier Bay"
     ],
@@ -27,7 +27,9 @@
     "경순": [
       "朝日",
       "能代",
-      "鹿島",
+      "矢矧",
+      "酒匂",
+      "大淀",
       "Atlanta"
     ],
     "구축": [
@@ -36,6 +38,7 @@
       "親潮",
       "天津風",
       "磯風",
+      "風雲",
       "巻波",
       "早霜",
       "秋霜",
@@ -55,13 +58,20 @@
       "Mogador"
     ],
     "해방": [
+      "択捉",
+      "松輪",
       "対馬",
+      "平戸",
+      "福江",
       "能美",
       "昭南",
+      "鵜来",
+      "稲木",
       "第四号海防艦",
       "第二十二号海防艦",
       "第三〇号海防艦",
-      "Thonburi"
+      "Thonburi",
+      "Eidsvold"
     ],
     "잠수": [
       "伊36",

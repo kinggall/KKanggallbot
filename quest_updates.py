@@ -69,14 +69,19 @@ def apply_updates(data, root):
                 row.update(deepcopy(saury['existing_updates']['386']))
         update['quests'].extend(saury['quests'])
         data['sources']['wiki_saury_2026_quests'] = saury['source']
+    december_path = root / 'data/quest_december_updates.json'
+    if december_path.exists():
+        december = json.loads(december_path.read_text(encoding='utf-8'))
+        update['quests'].extend(december['quests'])
+        data['sources']['december_2026'] = december['source']
     by_code = {q['wiki_id'].replace(' ', '').casefold(): key for key, q in data['quests'].items()}
     keys = {}
     for row in update['quests']:
         code = row['wiki_id']
         if code in keys:
             raise ValueError('Duplicate wiki update: ' + code)
-        key = str(row['game_api_id']) if row.get('game_api_id') else by_code.get(
-            code.replace(' ', '').casefold(), 'wiki:' + code.replace(' ', ''))
+        key = row.get('storage_key') or (str(row['game_api_id']) if row.get('game_api_id') else by_code.get(
+            code.replace(' ', '').casefold(), 'wiki:' + code.replace(' ', '')))
         previous = data['quests'].get(key)
         if previous and previous.get('name_jp') and identity(previous['name_jp']) != identity(row['name_jp']):
             raise ValueError('Quest code/title conflict requires review: ' + code)
@@ -111,4 +116,10 @@ def apply_updates(data, root):
             data['quests'][key] = deepcopy(row)
             data['codes'][key] = row['wiki_id']
         data['sources']['translation_supplements'] = supplement['source']
+    if december_path.exists():
+        for row in data['quests'].values():
+            if row.get('limited') and row.get('release_date', '') in ('2026-10-14', '2026-11-11', '2026-11-24'):
+                row['unavailable'] = True
+            if row.get('name_jp') == '秋季大演習':
+                row['unavailable'] = True
     return data

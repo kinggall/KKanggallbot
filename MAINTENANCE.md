@@ -72,3 +72,8 @@ C:\KakaoBot\.venv\Scripts\python.exe scripts\write_maintenance_summary.py data\m
 이번 요약의 신규 개장·개발·개수·임무 내용은 공식 공지에서 확인한 범위입니다.
 새 개장의 전체 능력치·개장 재료·장비 제한, 개수 요일·소모 장비,
 개발 확률과 레시피, 임무 조건·보상 데이터는 이 요약 갱신으로 자동 변경하지 않습니다.
+
+
+## 2026-12-20 갱신
+
+요약 외 실제 명령어 데이터에도 12월 18일 점검을 반영했습니다. 세부 근거와 남은 확인은 [DECEMBER_MAINTENANCE.md](DECEMBER_MAINTENANCE.md)를 참고하세요.

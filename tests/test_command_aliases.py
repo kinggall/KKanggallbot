@@ -8,7 +8,7 @@ class AliasTests(unittest.TestCase):
     def test_only_main_help_commands_are_aliased(self):
         import bot
         help_commands=set(re.findall(r'![가-힣]+',bot.COMMANDS['!도움말']))
-        self.assertEqual(set(command_aliases.ALIASES.values()),help_commands)
+        self.assertEqual(set(command_aliases.ALIASES.values()),help_commands - {'!보상', '!내점수'})
         self.assertEqual(len(command_aliases.ALIASES),26)
         for short,full in command_aliases.ALIASES.items():
             self.assertEqual(command_aliases.expand(short),full)

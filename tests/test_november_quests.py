@@ -14,10 +14,15 @@ class NovemberQuestTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = QuestCatalog(ROOT)
+        for row in cls.catalog.items.values():
+            if row.get('release_date') in ('2026-11-11', '2026-11-24'):
+                row['unavailable'] = False
         cls.update = json.loads((ROOT / 'data/quest_november_updates.json').read_text())
 
     def test_only_six_latest_quests_and_no_sortie_guide_example(self):
-        text = self.catalog.new_quests_reply()
+        historical = {k:r for k,r in self.catalog.items.items() if r.get('release_date','') <= '2026-11-24'}
+        with patch.object(self.catalog,'items',historical):
+            text = self.catalog.new_quests_reply()
         self.assertIn('2026-11-24 점검 신규 임무 (6개)', text)
         for code in ('2611 B1', '2611 B2', '2611 B3', '2611 Cw3', '2611 F1', '2611 F2'):
             self.assertIn(code + ':', text)

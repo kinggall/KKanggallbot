@@ -18,9 +18,9 @@ class KanlogTests(unittest.TestCase):
 
     def test_real_boss_and_rank_selection_without_network(self):
         for query, expected in [
-            ('!드랍 5-5', '· 比叡 - S 12.84% / A 6.84%'),
-            ('!드랍 5-5 S', '· 比叡 - S 12.84%'),
-            ('!드랍 5-5 A', '· 比叡 - A 6.84%'),
+            ('!드랍 5-5', '· 比叡 - S 12.65% / A 7.13%'),
+            ('!드랍 5-5 S', '· 比叡 - S 12.65%'),
+            ('!드랍 5-5 A', '· 比叡 - A 7.13%'),
         ]:
             with patch.object(requests, 'get', side_effect=AssertionError('Commands must be offline')):
                 text = drops.format_reply(query, self.data, lambda i, n: n)
@@ -33,7 +33,7 @@ class KanlogTests(unittest.TestCase):
             if query.endswith(' A'):
                 self.assertNotIn(' S ', text)
         text = drops.format_reply('!드랍 5-5', self.data, lambda i, n: n)
-        self.assertIn('· Atlanta - S 1.06% / A 1.21% (한정)', text)
+        self.assertIn('· Atlanta - S 1.10% / A 1.14% (한정)', text)
 
     def test_specific_node_rank_case_and_invalid_queries(self):
         text = drops.format_reply('!드랍 5-5-p s', self.data, lambda i, n: n)
@@ -87,8 +87,8 @@ class KanlogTests(unittest.TestCase):
         original = copy.deepcopy(snapshot)
         with patch.object(requests, 'get', side_effect=AssertionError('Commands must be offline')):
             text = drops.format_reply('!드랍 오오이', snapshot, lambda i,n:n, lambda _: {24})
-        self.assertIn('· 7-3-1 Boss - S 2.12%', text)
-        self.assertIn('· 7-3-2 Boss - S 1.92% / A 2.00%', text)
+        self.assertIn('· 7-3-1 Boss - S 2.19%', text)
+        self.assertIn('· 7-3-2 Boss - S 2.10% / A 1.57%', text)
         self.assertNotIn('· 7-3 Boss', text)
         self.assertEqual(snapshot, original)
 
@@ -253,7 +253,7 @@ class KanlogTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200)
             body = post.call_args.kwargs['json']
             self.assertEqual(body['room'], '123')
-            self.assertIn('· 히에이 - S 12.84%', body['data'])
+            self.assertIn('· 히에이 - S 12.65%', body['data'])
             self.assertNotIn(' / A ', body['data'])
 
     def test_rare_index_refresh_uses_one_request_and_persists(self):
@@ -275,9 +275,9 @@ class KanlogTests(unittest.TestCase):
     def test_rare_index_seed_has_only_badged_ships(self):
         rare = json.loads((ROOT / 'data/kanlog_rare_seed.json').read_text(encoding='utf-8'))
         self.assertEqual(len(rare['groups']), 8)
-        self.assertEqual(sum(map(len, rare['groups'].values())), 67)
+        self.assertEqual(sum(map(len, rare['groups'].values())), 77)
         self.assertIn('Javelin', rare['groups']['구축'])
-        self.assertEqual(rare['groups']['경순'], ['朝日', '能代', '鹿島', 'Atlanta'])
+        self.assertEqual(rare['groups']['경순'], ['朝日', '能代', '矢矧', '酒匂', '大淀', 'Atlanta'])
         self.assertNotIn('Phoenix', rare['groups']['경순'])
 
     def test_limited_drop_groups_use_rare_page_badges_only(self):
@@ -287,7 +287,7 @@ class KanlogTests(unittest.TestCase):
             reply = drops.format_limited_reply(bundle, bot.kanlog_ship_name)
         self.assertEqual([line for line in reply.splitlines() if line.startswith('[')],
                          [f'[{group}]' for group in drops.LIMITED_GROUPS])
-        self.assertIn('[경순]\n아사히 / 노시로 / 카시마 / 애틀랜타', reply)
+        self.assertIn('[경순]\n아사히 / 노시로 / 야하기 / 사카와 / 오요도 / 애틀랜타', reply)
         self.assertIn('\n\n[경순]\n', reply)
         self.assertNotIn('피닉스', reply)
         self.assertLess(len(reply), 4000)
@@ -298,8 +298,9 @@ class KanlogTests(unittest.TestCase):
         with patch.object(requests, 'get', side_effect=AssertionError('No network during commands')):
             reply = drops.format_limited_reply(bundle, lambda i,n: {'Javelin':'제블린'}.get(n,n))
         self.assertTrue(reply.startswith('★ 최근 멘테에 추가된 한정 드랍\n\n'))
-        self.assertIn('★제블린', reply)
-        self.assertNotIn('★ 제블린', reply)
+        self.assertIn('★Nevada', reply)
+        self.assertNotIn('★제블린', reply)
+        self.assertNotIn('★ Nevada', reply)
         self.assertNotIn('★伊201', reply)
         self.assertNotIn('★伊203', reply)
         self.assertNotIn('★伊36', reply)

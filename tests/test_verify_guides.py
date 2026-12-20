@@ -13,7 +13,9 @@ class GuideAuditTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = quests.catalog()
-        cls.quest = cls.catalog.items[cls.catalog.by_code['2610b1']]
+        from copy import deepcopy
+        cls.quest = deepcopy(cls.catalog.items[cls.catalog.by_code['2610b1']])
+        cls.quest['unavailable'] = False
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

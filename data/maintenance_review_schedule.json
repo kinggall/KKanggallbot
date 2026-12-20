@@ -1,0 +1,6 @@
+{
+  "id": "20261218-followup",
+  "run_after": "2026-12-27T21:46:14+09:00",
+  "requested_at": "2026-12-20T21:46:14+09:00",
+  "scope": "Recheck pending improvement weekdays and development source changes; save candidates and report in PC-local cache, no automatic publication"
+}

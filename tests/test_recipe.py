@@ -90,9 +90,9 @@ class RecipeTests(unittest.TestCase):
         self.assertTrue(self.reply("이세개2 20/20/20/20").startswith("항모계-이세 개/개2 ["))
         self.assertTrue(self.reply("휴가 20/20/20/20").startswith("전함계 ["))
 
-    def test_all_870_forms_have_a_pool_and_valid_complete_distributions(self):
+    def test_all_875_forms_have_a_pool_and_valid_complete_distributions(self):
         ships, pools, _ = self.catalog.ship_pools()
-        self.assertEqual(len(ships), 870)
+        self.assertEqual(len(ships), 875)
         checked = set()
         for ship_id in ships:
             pool = self.catalog.secretary_pool(ship_id)
@@ -105,6 +105,10 @@ class RecipeTests(unittest.TestCase):
                               (10, 10, 10, 11), (100, 100, 250, 250)):
                 with self.subTest(ship_id=ship_id, resources=resources):
                     text = self.reply(f"#{ship_id} {'/'.join(map(str, resources))}")
+                    if text.startswith('[개발 변경'):
+                        self.assertIn('최신 확률표는 확인 중', text)
+                        self.assertNotIn('· 실패율 - ', text)
+                        continue
                     self.assertIn("· 실패율 - ", text)
                     percentages = [int(n) for n in re.findall(r" - (\d+)%", text)]
                     self.assertEqual(sum(percentages), 100)

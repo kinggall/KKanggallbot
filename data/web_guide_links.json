@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "expected_link_count": 197,
-  "reviewed_at": "2026-10-24",
-  "source": "Migrated from previously reviewed and published quest links; no article text or images.",
+  "expected_link_count": 202,
+  "reviewed_at": "2026-12-20",
+  "source": "Previously reviewed quest links plus December 18 quest guides checked against EO identities and Zekamashi article content.",
   "links": [
     {"id":"984","code":"2610 B1","name_jp":"【期間限定任務】14年目実りの秋、南瓜始め！","url":"https://zekamashi.net/kancolle-kouryaku/2026pumpkin-1/"},
     {"id":"986","code":"2610 B2","name_jp":"【期間限定任務】USS Trick or Treat！","url":"https://zekamashi.net/kancolle-kouryaku/2026pumpkin-4/"},
@@ -200,6 +200,11 @@
     {"id":"1018","code":"By15","name_jp":"「第三戦隊」第二小隊、鉄底海峡へ！","url":"https://zekamashi.net/kancolle-kouryaku/daisansentai-dainisyoutai-tetteikaikyou/"},
     {"id":"1045","code":"By16","name_jp":"「吹雪改三」抜錨します！見てくださいっ！","url":"https://zekamashi.net/kancolle-kouryaku/hubukikaisan-batubyou/"},
     {"id":"1050","code":"By17","name_jp":"「第九戦隊」抜錨！前線展開せよッ！","url":"https://zekamashi.net/kancolle-kouryaku/daikyuusentai-zensen/"},
-    {"id":"1051","code":"By18","name_jp":"改装「1YB3H」旗艦、敵中を突破せよ！","url":"https://zekamashi.net/kancolle-kouryaku/1yb3h-tekityuutoppa/"}
+    {"id":"1051","code":"By18","name_jp":"改装「1YB3H」旗艦、敵中を突破せよ！","url":"https://zekamashi.net/kancolle-kouryaku/1yb3h-tekityuutoppa/"},
+    {"id":"december:2612B1","code":"2612 B1","name_jp":"【Xmas限定】Xmas健康偵察隊、抜錨です！","url":"https://zekamashi.net/kancolle-kouryaku/2026xmas-kenkoukutikutai/"},
+    {"id":"december:2612B2","code":"2612 B2","name_jp":"【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！","url":"https://zekamashi.net/kancolle-kouryaku/2026xmas-zyunnyoukan/"},
+    {"id":"december:2612B3","code":"2612 B3","name_jp":"【拡張作戦】Xmas哨戒隊、警戒を厳に！","url":"https://zekamashi.net/kancolle-kouryaku/2026xmas-syoukaitai/"},
+    {"id":"december:2612B4","code":"2612 B4","name_jp":"【拡張作戦】Xmas機動部隊、縦横無尽！","url":"https://zekamashi.net/kancolle-kouryaku/2026xmas-kidoubutai/"},
+    {"id":"december:B219","code":"B219","name_jp":"改装駆逐艦「時津風改二」、前線展開せよ！","url":"https://zekamashi.net/kancolle-kouryaku/tokitukaze-kaini/"}
   ]
 }

@@ -1,0 +1,1387 @@
+{
+  "schema": 1,
+  "source": {
+    "date": "2026-12-18",
+    "eo_url": "https://github.com/ElectronicObserverEN/Data/blob/388550fe388552cf8b91ed8d2cb5216e73ccf0ae/Data/Quests.json",
+    "eo_sha256": "576d81d56c327fd905f0059f922d37b37d1e1a49c18bc9539d6e646d55926577",
+    "conditions": "EO exact tracker ranks/counts and Zekamashi reviewed descriptions",
+    "rewards": "Zekamashi reward lists; unknown prerequisites remain explicit"
+  },
+  "quests": [
+    {
+      "wiki_id": "2612 B1",
+      "game_api_id": 962,
+      "storage_key": "december:2612B1",
+      "name_jp": "【Xmas限定】Xmas健康偵察隊、抜錨です！",
+      "name_ko": "【Xmas 한정】Xmas 건강 정찰대, 발묘합니다!",
+      "aliases": [
+        "2612B1"
+      ],
+      "category": "sortie",
+      "frequency": "seasonal",
+      "limited": true,
+      "release_date": "2026-12-18",
+      "unavailable": false,
+      "unverified": false,
+      "prereqs_unverified": true,
+      "prerequisite_incomplete": true,
+      "prerequisite_codes": [],
+      "requirements": {
+        "category": "sortie",
+        "map": [
+          "1-2",
+          "1-3"
+        ],
+        "boss": true,
+        "result": "S",
+        "times": 4,
+        "comp": [
+          {
+            "ship_id": [
+              15,
+              16,
+              17,
+              48,
+              133,
+              190,
+              198,
+              225,
+              231,
+              233,
+              252,
+              300,
+              302,
+              348,
+              355,
+              362,
+              391,
+              407,
+              451,
+              455,
+              456,
+              480,
+              484,
+              528,
+              542,
+              566,
+              634,
+              635,
+              639,
+              640,
+              665,
+              670,
+              680,
+              688,
+              756,
+              902,
+              944,
+              949,
+              982,
+              983,
+              1065,
+              1070
+            ],
+            "amount": 4
+          }
+        ]
+      },
+      "requirements_ko": [
+        "사기리/아케보노/우시오/아라레/카게로/오야시오/하츠카제/하기카제/유구모/하야나미/하마나미/미즈호/진게이/초게이/헤이안마루/히에이마루 중 4척 이상 + 자유함",
+        "보스 S승: 1-2, 1-3 각 4회"
+      ],
+      "description": "사기리/아케보노/우시오/아라레/카게로/오야시오/하츠카제/하기카제/유구모/하야나미/하마나미/미즈호/진게이/초게이/헤이안마루/히에이마루 중 4척 이상 + 자유함 / 보스 S승: 1-2, 1-3 각 4회",
+      "rewards": {
+        "resources": [
+          0,
+          0,
+          1224,
+          0
+        ],
+        "other": [
+          {
+            "choices": [
+              {
+                "category": "inventory",
+                "id": 94,
+                "amount": 1
+              },
+              {
+                "category": "inventory",
+                "id": 60,
+                "amount": 1
+              },
+              {
+                "category": "inventory",
+                "id": 104,
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "category": "inventory",
+                "id": 3,
+                "amount": 15
+              },
+              {
+                "category": "inventory",
+                "id": 4,
+                "amount": 4
+              },
+              {
+                "category": "inventory",
+                "id": 52,
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "source_row": [
+        "【Xmas限定】Xmas健康偵察隊、抜錨です！",
+        "「萩風」「陽炎」「親潮」「初風」「潮」「曙」「夕雲」「早波」「浜波」「瑞穂」「平安丸」「日枝丸」<br>「迅鯨」「長鯨」「霰」「狭霧」4隻以上を含む艦隊で南西諸島沖、製油所地帯沿岸をXmas健康反復偵察！",
+        "2026/12/18に実装された期間限定任務の1つ。同日改装が実装された萩風を含む指定艦16隻のうち、4隻以上を編成し、1-2と1-3でそれぞれ4回ずつ勝利します。\n目次\n[開く]\n1\n任務情報\n2\n編成例\n2.1\n１－２\n2.1.1\n並行可能な任務\n2.2\n１－３\n2.2.1\n並行可能な任務\n3\nまとめ\n任務情報\n狭霧, 曙, 潮, 霰, 陽炎, 親潮, 初風, 萩風, 夕雲, 早波, 浜波,\n瑞穂, 迅鯨, 長鯨, 平安丸, 日枝丸のうち\n4隻\n以上を含む艦隊で\n1-2、1-3で各？勝利×4回\n報酬は\n鋼材1224, 選択報酬に、\n新型兵装資材\nor プレゼント箱 or\n工廠資源\n開発資材\n15 or\n改修資材\n4 or 特注家具職人\n前提任務不明。後続に\n【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！\nあり。\n必要なものを選択してください。\n・\n工廠資源\nは200円相当\n必要なものを選択してください。\n・\n開発資材\n15個は675円相当\n・\n改修資材\n4個は280円相当\n・特注家具職人は300円相当\n編成例\n１－２\n軽空母1駆逐4【AE】(A:通常 E:ボス)\n※要\n高速統一\n。\n※任務指定艦に親潮, 夕雲, 早波, 浜波を採用\n制空シミュ：\nhttps://kc.noro6.net/d/CranfK\n●攻撃機を満載し、開幕の航空戦で敵艦を減らします。\n装備適当で大丈夫です。赤疲労でやるつもりなら1-3先にやると良さそう。\n並行可能な任務\n任務名\n周期\n補足\n兵站線確保！海上警備を強化実施せよ！\nマンスリー\nS勝利×1回\n鎮守府近海海域の哨戒を実施せよ！\nイヤーリー/6月\nA勝利以上×2回\n駆逐旗艦＋随伴に駆逐3隻\n※各任務の達成には他の海域への出撃も必要です。(2026/12/18更新)\n１－３\n軽空母2駆逐4【CFJ】(C:通常 F:通常 J:ボス)\n※任務指定艦に親潮, 夕雲, 早波, 浜波を採用\n制空シミュ：\nhttps://kc.noro6.net/d/0KSKmh\n1-2の編成に龍鳳を追加した形。\n1-3から旗艦入れ替えながらやると、疲労待ちの時間が少なく済みそうです。\n(赤疲労でも大丈夫です)\n並行可能な任務\n任務名\n周期\n補足\n兵站線確保！海上警備を強化実施せよ！\nマンスリー\nS勝利×1回\n空母戦力の投入による兵站線戦闘哨戒\nクォータリー\nS勝利×1回\n鎮守府近海海域の哨戒を実施せよ！\nイヤーリー/6月\nA勝利以上×2回\n駆逐旗艦＋随伴に駆逐3隻\nまとめ\n1-2と1-3で合わせて8回勝利する必要があります。出撃回数が多いので、少しずつ進めていきましょう。\n【2026/12/18】Xmas任務・時津風改二・他改装4隻\n【2026/12/18】メンテナンス・アップデートまとめ\n【Xmas限定】Xmas健康偵察隊、抜錨です！\n【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！\n【拡張作戦】Xmas哨戒隊、警戒を厳に！\n冬季大演習\n【拡張作戦】Xmas機動部隊、縦横無尽！\n改装駆逐艦「時津風改二」、前線展開せよ！"
+      ],
+      "source_sha256": "c79426b8f52fa791bd02a6ee97cb1746e3bdb83b5ff7690568e8c908b29fdddb",
+      "source_url": "https://zekamashi.net/kancolle-kouryaku/2026xmas-kenkoukutikutai/",
+      "source_tracker": {
+        "QuestId": 962,
+        "Tasks": [
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 1,
+              "InfoId": 2,
+              "Display": "1-2"
+            },
+            "Rank": 6,
+            "Count": 4
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 1,
+              "InfoId": 3,
+              "Display": "1-3"
+            },
+            "Rank": 6,
+            "Count": 4
+          }
+        ],
+        "Conditions": {
+          "Definitions": [],
+          "Condition": {
+            "type": 0,
+            "Operator": 0,
+            "Conditions": [
+              {
+                "type": 7,
+                "Count": 4,
+                "Operator": 0,
+                "Condition": {
+                  "type": 0,
+                  "Operator": 1,
+                  "Conditions": [
+                    {
+                      "type": 3,
+                      "Id": 455,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 17,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 456,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 190,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 16,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 15,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 133,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 528,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 484,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 451,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 1065,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 634,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 635,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 48,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 480,
+                      "Remodel": 0
+                    },
+                    {
+                      "type": 3,
+                      "Id": 944,
+                      "Remodel": 0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "source_html_sha256": "6f0f8386632cbcc3faf11274b9e017ed93856029b626a3eba637bd6eab058b17"
+    },
+    {
+      "wiki_id": "2612 B2",
+      "game_api_id": 963,
+      "storage_key": "december:2612B2",
+      "name_jp": "【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！",
+      "name_ko": "【Xmas 한정】성야의 순양전대, 남서제도로!",
+      "aliases": [
+        "2612B2"
+      ],
+      "category": "sortie",
+      "frequency": "seasonal",
+      "limited": true,
+      "release_date": "2026-12-18",
+      "unavailable": false,
+      "unverified": false,
+      "prereqs_unverified": false,
+      "prerequisite_incomplete": false,
+      "prerequisite_codes": [
+        "2612 B1"
+      ],
+      "requirements": {
+        "category": "sortie",
+        "map": [
+          "2-2",
+          "2-3",
+          "2-4"
+        ],
+        "boss": true,
+        "result": "S",
+        "times": 2,
+        "comp": [
+          {
+            "ship_id": [
+              56,
+              99,
+              123,
+              124,
+              125,
+              129,
+              130,
+              140,
+              142,
+              160,
+              188,
+              189,
+              215,
+              224,
+              295,
+              314,
+              503,
+              504,
+              508,
+              509,
+              514,
+              574,
+              579,
+              597,
+              630,
+              652,
+              657,
+              663,
+              668,
+              696,
+              705
+            ],
+            "amount": 2
+          },
+          {
+            "ship_id": [
+              56,
+              99,
+              123,
+              124,
+              125,
+              129,
+              130,
+              140,
+              142,
+              160,
+              188,
+              189,
+              215,
+              224,
+              295,
+              314,
+              503,
+              504,
+              508,
+              509,
+              514,
+              574,
+              579,
+              597,
+              630,
+              652,
+              657,
+              663,
+              668,
+              696,
+              705
+            ],
+            "amount": 1,
+            "position": 1
+          }
+        ]
+      },
+      "requirements_ko": [
+        "키누가사/스즈야/쿠마노/토네 개2/치쿠마 개2/쿠마/나카/야하기 개2·을/사카와/셰필드/애틀랜타/고틀란드 중 기함을 포함한 2척 이상 + 자유함",
+        "보스 S승: 2-2, 2-3, 2-4 각 2회"
+      ],
+      "description": "키누가사/스즈야/쿠마노/토네 개2/치쿠마 개2/쿠마/나카/야하기 개2·을/사카와/셰필드/애틀랜타/고틀란드 중 기함을 포함한 2척 이상 + 자유함 / 보스 S승: 2-2, 2-3, 2-4 각 2회",
+      "rewards": {
+        "resources": [
+          1224,
+          0,
+          0,
+          0
+        ],
+        "other": [
+          {
+            "choices": [
+              {
+                "category": "inventory",
+                "id": 75,
+                "amount": 3
+              },
+              {
+                "category": "inventory",
+                "id": 57,
+                "amount": 3
+              },
+              {
+                "category": "inventory",
+                "id": 1,
+                "amount": 30
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "category": "inventory",
+                "id": 94,
+                "amount": 3
+              },
+              {
+                "category": "inventory",
+                "id": 100,
+                "amount": 3
+              },
+              {
+                "category": "inventory",
+                "id": 78,
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "source_row": [
+        "【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！",
+        "旗艦及び同僚艦に「鈴谷」「熊野」「衣笠」「那珂」「球磨」「酒匂」「矢矧改二/乙」「利根/筑摩改二」<br>「Sheffield」「Atlanta」「Gotland」の艦隊で、バシー海峡、東部オリョール海、沖ノ島海域を反復制圧！",
+        "2026/12/18に実装された期間限定任務の1つ。鈴谷や熊野等の指定艦を旗艦と随伴艦に1隻ずつ編成し、南西諸島海域の3海域でそれぞれ2回ずつ勝利します。\n目次\n[開く]\n1\n任務情報\n2\n編成例\n2.1\n２－２・２－３\n2.1.1\n並行可能な任務（２－２）\n2.1.2\n並行可能な任務（２－３）\n2.2\n２－４\n2.2.1\n並行可能な任務\n3\nまとめ\n任務情報\n衣笠, 鈴谷, 熊野, 利根改二, 筑摩改二, 球磨, 那珂, 矢矧改二/乙,\n酒匂, Sheffield, Atlanta, Gotlandのうち\n旗艦を含む2隻以上\nを編成し\n2-2、2-3、2-4の各ボスで？勝利×2回\n報酬は\n燃料1224, 選択報酬に\n新型砲熕兵装資材\n3 or\n勲章\n3 or 高速修復材30\n新型兵装資材\n3 or\n海外艦最新技術\n3 or\n戦闘詳報\nあり。\n前提に\n【Xmas限定】Xmas健康偵察隊、抜錨です！\nあり。\n後続に\n【拡張作戦】Xmas哨戒隊、警戒を厳に！\nあり。\n必要なものを選択してください。\n・高速修復材30個は1500円相当\n必要なものを選択してください。\n編成例\n２－２・２－３\n軽空2航巡1水母1海防2\n2-2:【CEFHK】(E:通常 K:ボス)\n2-3:【ADG(I)KN】【BEFJN】【BEFG(I)KN】等(ボス固定不可)\n※任務指定艦に鈴谷(\n旗艦\n), 熊野を採用\n制空シミュ：\nhttps://kc.noro6.net/d/L3Ljlo\n●制空権を確保するため、制空値165程度を目安に調整してください。(画像で256)\n航空戦と先制雷撃で敵艦を減らします。\n海防艦入りでボス戦が安定しない場合、\n2-2では道中が1戦増えることがありますが、海防艦を駆逐艦や巡洋艦に変更することも検討しましょう。\n別案\n鈴谷・熊野を航巡で使う場合、例えば\n航巡2軽空1水母1海防2でもOKです。\n並行可能な任務（２－２）\n任務名\n周期\n補足\n南西諸島海域の制海権を握れ！\nデイリー\n南西海域B勝利以上×5回\n空母戦力の投入による兵站線戦闘哨戒\nクォータリー\nS勝利×1回\n空母1以上\n南西諸島方面「海上警備行動」発令！\nクォータリー\nS勝利×1回\n記事例航巡→駆逐\n並行可能な任務（２－３）\n任務名\n周期\n補足\n南西諸島海域の制海権を握れ！\nデイリー\n南西海域B勝利以上×5回\n空母戦力の投入による兵站線戦闘哨戒\nクォータリー\nS勝利×1回\n空母1以上\n南西諸島方面「海上警備行動」発令！\nクォータリー\nS勝利×1回\n記事例航巡→駆逐\n２－４\n軽空2航巡1軽巡1駆逐2【BCFJLP】【B(C)GHIKLP】等(ボス固定不可)\n※任務指定艦に鈴谷(\n旗艦\n), 熊野他を採用\n制空シミュ：\nhttps://kc.noro6.net/d/05lWvr\n●Lマスで制空権を確保するため、制空値180程度を目安に調整してください。(画像で196)\n2-2, 2-3の編成から、日進と海防艦2隻を矢矧と駆逐艦2隻に変更。\n水母を入れるとKマスからNマスに逸れることがあります。\n別案(最短)\n航巡1軽巡1駆逐4【BGHLP】(B:通常 L:通常 P:ボス)\n鈴谷改二(旗艦), 矢矧改二乙, 駆逐4等で最短ルートを通れます。\n並行可能な任務\n任務名\n周期\n補足\n南西諸島海域の制海権を握れ！\nデイリー\n南西海域B勝利以上×5回\n沖ノ島海域迎撃戦\nクォータリー\nS勝利×2回\nまとめ\n今回は旗艦にも指定があるので、海域ごとに編成を組み替える際は並び順に注意しましょう。\n【2026/12/18】Xmas任務・時津風改二・他改装4隻\n【2026/12/18】メンテナンス・アップデートまとめ\n【Xmas限定】Xmas健康偵察隊、抜錨です！\n【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！\n【拡張作戦】Xmas哨戒隊、警戒を厳に！\n冬季大演習\n【拡張作戦】Xmas機動部隊、縦横無尽！\n改装駆逐艦「時津風改二」、前線展開せよ！"
+      ],
+      "source_sha256": "72085e18c7e183fc45d76811f2b717d67342f465bb949b88bf765f5ad24e50c2",
+      "source_url": "https://zekamashi.net/kancolle-kouryaku/2026xmas-zyunnyoukan/",
+      "source_tracker": {
+        "QuestId": 963,
+        "Tasks": [
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 2,
+              "InfoId": 2,
+              "Display": "2-2"
+            },
+            "Rank": 6,
+            "Count": 2
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 2,
+              "InfoId": 3,
+              "Display": "2-3"
+            },
+            "Rank": 6,
+            "Count": 2
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 2,
+              "InfoId": 4,
+              "Display": "2-4"
+            },
+            "Rank": 6,
+            "Count": 2
+          }
+        ],
+        "Conditions": {
+          "Definitions": [
+            {
+              "Name": "A",
+              "Condition": {
+                "type": 0,
+                "Operator": 1,
+                "Conditions": [
+                  {
+                    "type": 3,
+                    "Id": 124,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 125,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 123,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 56,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 99,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 140,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 663,
+                    "Remodel": 1
+                  },
+                  {
+                    "type": 3,
+                    "Id": 188,
+                    "Remodel": 1
+                  },
+                  {
+                    "type": 3,
+                    "Id": 189,
+                    "Remodel": 1
+                  },
+                  {
+                    "type": 3,
+                    "Id": 514,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 597,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 574,
+                    "Remodel": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "Condition": {
+            "type": 0,
+            "Operator": 0,
+            "Conditions": [
+              {
+                "type": 7,
+                "Count": 2,
+                "Operator": 0,
+                "Condition": {
+                  "type": 2,
+                  "Reference": "A"
+                }
+              },
+              {
+                "type": 6,
+                "Positions": [
+                  1
+                ],
+                "Condition": {
+                  "type": 2,
+                  "Reference": "A"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "source_html_sha256": "ff7a7680ced77426502a86aeea439dc0db952d27a1ebc278cf3a53e791449aee"
+    },
+    {
+      "wiki_id": "2612 B3",
+      "game_api_id": 964,
+      "storage_key": "december:2612B3",
+      "name_jp": "【拡張作戦】Xmas哨戒隊、警戒を厳に！",
+      "name_ko": "【확장작전】Xmas 초계대, 경계를 엄히!",
+      "aliases": [
+        "2612B3"
+      ],
+      "category": "sortie",
+      "frequency": "seasonal",
+      "limited": true,
+      "release_date": "2026-12-18",
+      "unavailable": false,
+      "unverified": false,
+      "prereqs_unverified": false,
+      "prerequisite_incomplete": false,
+      "prerequisite_codes": [
+        "2612 B2",
+        "Bd7"
+      ],
+      "requirements": {
+        "category": "sortie",
+        "map": [
+          "1-5",
+          "2-1"
+        ],
+        "boss": true,
+        "result": "S",
+        "times": 3,
+        "comp": [
+          {
+            "ship_id": [
+              327,
+              328,
+              383,
+              385,
+              413,
+              414,
+              524,
+              531,
+              565,
+              570,
+              637,
+              638,
+              684,
+              685,
+              701,
+              712,
+              728,
+              738,
+              739,
+              898,
+              988,
+              996,
+              998,
+              999,
+              1002,
+              1053,
+              1058
+            ],
+            "amount": 2
+          },
+          {
+            "ship_id": [
+              327,
+              328,
+              383,
+              385,
+              413,
+              414,
+              524,
+              531,
+              565,
+              570,
+              637,
+              638,
+              684,
+              685,
+              701,
+              712,
+              728,
+              738,
+              739,
+              898,
+              988,
+              996,
+              998,
+              999,
+              1002,
+              1053,
+              1058
+            ],
+            "amount": 1,
+            "position": 1
+          }
+        ]
+      },
+      "requirements_ko": [
+        "아사구모/야마구모/노르게/Eidsvold/보투르/에토로후/사도/후카에/히라도/노자키/정형 해방함 중 기함을 포함한 2척 이상 + 자유함",
+        "보스 S승: 1-5, 2-1 각 3회"
+      ],
+      "description": "아사구모/야마구모/노르게/Eidsvold/보투르/에토로후/사도/후카에/히라도/노자키/정형 해방함 중 기함을 포함한 2척 이상 + 자유함 / 보스 S승: 1-5, 2-1 각 3회",
+      "rewards": {
+        "resources": [
+          0,
+          1224,
+          0,
+          1224
+        ],
+        "other": [
+          {
+            "choices": [
+              {
+                "category": "equipment",
+                "id": 47,
+                "amount": 2,
+                "stars": 9
+              },
+              {
+                "category": "inventory",
+                "id": 58,
+                "amount": 1
+              },
+              {
+                "category": "inventory",
+                "id": 2,
+                "amount": 40
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "category": "inventory",
+                "id": 104,
+                "amount": 3
+              },
+              {
+                "category": "inventory",
+                "id": 64,
+                "amount": 2
+              },
+              {
+                "category": "inventory",
+                "id": 2,
+                "amount": 48
+              }
+            ]
+          }
+        ]
+      },
+      "source_row": [
+        "【拡張作戦】Xmas哨戒隊、警戒を厳に！",
+        "旗艦及び同僚艦に「Norge」「Eidsvold」「Vautour」「平戸」「福江」「佐渡」「択捉」「朝雲」「山雲」<br>「野埼」及び丁型海防艦を配備した哨戒隊で、鎮守府近海と南西諸島近海のXmas反復哨戒を実施せよ！",
+        "2026/12/18に実装された期間限定任務の1つ。朝雲や山雲等の指定艦を旗艦と随伴艦に編成し、1-5と2-1に反復出撃します。\n目次\n[開く]\n1\n任務情報\n2\n編成例\n2.1\n１－５\n2.1.1\n並行可能な任務\n2.2\n２－１\n2.2.1\n並行可能な任務\n3\nまとめ\n任務情報\n朝雲, 山雲, Norge, Eidsvold, Vautour, 択捉, 佐渡, 福江, 平戸, 野埼, 丁型海防艦のうち\n旗艦を含む2隻\nを編成し\n1-5、2-1で各？勝利×3回\n※丁型海防艦は第四号海防艦, 第二十二号海防艦, 第三〇号海防艦\n報酬は\n弾薬ボーキ1224, 選択報酬に\n三式水中探信儀☆9×2 or 改装設計図 or\n高速建造材\n40\n工廠資源\n3 or\n補強増設\n2 or\n高速建造材\n48\nあり。\n前提に\n【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！\n南西諸島海域の制海権を握れ！\n（デイリー）\nあり。\n必要なものを選択してください。\n・\n高速建造材\n40個は2000円相当\n必要なものを選択してください。\n・\n工廠資源\n3個は600円相当\n・\n補強増設\n2個は1000円相当\n・\n高速建造材\n48個は2400円相当\n編成例\n１－５\n海防4【ADEJ】(A:対潜 D:対潜 E:対潜 J:ボス)\n※任務指定艦に択捉(\n旗艦\n), 平戸を採用\n●可能な範囲で\n対潜先制爆雷攻撃\nを採用してください。\n並行可能な任務\n任務名\n周期\n補足\n敵潜水艦を制圧せよ！\nデイリー\n潜水艦6隻撃沈\n海上護衛戦\nウィークリー\n潜水艦15隻撃沈\n海上輸送路の安全確保に努めよ！\nウィークリー\nA勝利以上×3回\n海上護衛強化月間\nマンスリー\nA勝利以上×10回\n泊地周辺海域の安全確保を徹底せよ！\nクォータリー\nS勝利×3回\n他に7-1, 7-2-1, 7-2-2も各3回\n２－１\n軽空2航巡1水母1駆逐2【CEDH】(C:通常 D:通常 H:ボス)\n※任務指定艦に朝雲(\n旗艦\n), 山雲を採用\n制空シミュ：\nhttps://kc.noro6.net/d/zijyI5\n●制空権を確保するため、\n制空値175程度を目安に調整してください。(画像で206)\n●好みで\n対空カットイン\nを採用してください。\n別案\n●軽巡1駆逐4水母1(\n高速統一\n)【CEH】(C:通常 H:ボス)\n最短ルート\n並行可能な任務\n任務名\n周期\n補足\n南西諸島海域の制海権を握れ！\nデイリー\n南西海域B勝利以上×5回\n兵站線確保！海上警備を強化実施せよ！\nマンスリー\nS勝利×1回\n航巡→駆逐\n空母戦力の投入による兵站線戦闘哨戒\nクォータリー\nS勝利×1回\n空母1隻以上\n南西諸島方面「海上警備行動」発令！\nクォータリー\nS勝利×1回\n航巡→駆逐\nまとめ\nお疲れ様でした。\n【2026/12/18】Xmas任務・時津風改二・他改装4隻\n【2026/12/18】メンテナンス・アップデートまとめ\n【Xmas限定】Xmas健康偵察隊、抜錨です！\n【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！\n【拡張作戦】Xmas哨戒隊、警戒を厳に！\n冬季大演習\n【拡張作戦】Xmas機動部隊、縦横無尽！\n改装駆逐艦「時津風改二」、前線展開せよ！"
+      ],
+      "source_sha256": "7fea7d3356321f15c6e53e30744f60b2d8c8e2161d79cf80f331d6272028697e",
+      "source_url": "https://zekamashi.net/kancolle-kouryaku/2026xmas-syoukaitai/",
+      "source_tracker": {
+        "QuestId": 964,
+        "Tasks": [
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 1,
+              "InfoId": 5,
+              "Display": "1-5"
+            },
+            "Rank": 6,
+            "Count": 3
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 2,
+              "InfoId": 1,
+              "Display": "2-1"
+            },
+            "Rank": 6,
+            "Count": 3
+          }
+        ],
+        "Conditions": {
+          "Definitions": [
+            {
+              "Name": "A",
+              "Condition": {
+                "type": 0,
+                "Operator": 1,
+                "Conditions": [
+                  {
+                    "type": 3,
+                    "Id": 998,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 999,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 1053,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 570,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 565,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 531,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 524,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 413,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 414,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 996,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 5,
+                    "ShipClass": 104
+                  }
+                ]
+              }
+            }
+          ],
+          "Condition": {
+            "type": 0,
+            "Operator": 0,
+            "Conditions": [
+              {
+                "type": 7,
+                "Count": 2,
+                "Operator": 0,
+                "Condition": {
+                  "type": 2,
+                  "Reference": "A"
+                }
+              },
+              {
+                "type": 6,
+                "Positions": [
+                  1
+                ],
+                "Condition": {
+                  "type": 2,
+                  "Reference": "A"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "source_html_sha256": "86293e8592757a3b884e6ac4a86b5e957ad8d04feabdad4674ba2913cdf08f39"
+    },
+    {
+      "wiki_id": "2612 B4",
+      "game_api_id": 965,
+      "storage_key": "december:2612B4",
+      "name_jp": "【拡張作戦】Xmas機動部隊、縦横無尽！",
+      "name_ko": "【확장작전】Xmas 기동부대, 종횡무진!",
+      "aliases": [
+        "2612B4"
+      ],
+      "category": "sortie",
+      "frequency": "seasonal",
+      "limited": true,
+      "release_date": "2026-12-18",
+      "unavailable": false,
+      "unverified": false,
+      "prereqs_unverified": true,
+      "prerequisite_incomplete": true,
+      "prerequisite_codes": [
+        "Cs2"
+      ],
+      "requirements": {
+        "category": "sortie",
+        "map": [
+          "2-5",
+          "3-5",
+          "4-5"
+        ],
+        "boss": true,
+        "result": "S",
+        "times": 2,
+        "comp": [
+          {
+            "ship_id": [
+              110,
+              111,
+              112,
+              288,
+              372,
+              461,
+              462,
+              466,
+              467,
+              491,
+              562,
+              689,
+              723,
+              925,
+              930,
+              931,
+              1055,
+              1060,
+              1061
+            ],
+            "amount": 3
+          },
+          {
+            "ship_id": [
+              110,
+              111,
+              112,
+              288,
+              372,
+              461,
+              462,
+              466,
+              467,
+              491,
+              562,
+              689,
+              723,
+              925,
+              930,
+              931,
+              1055,
+              1060,
+              1061
+            ],
+            "amount": 1,
+            "position": 1
+          }
+        ]
+      },
+      "requirements_ko": [
+        "베아른/레인저/쇼카쿠/즈이카쿠/랭글리/코망단 테스트/존스턴 중 기함을 포함한 3척 이상 + 자유함",
+        "보스 S승: 2-5, 3-5, 4-5 각 2회"
+      ],
+      "description": "베아른/레인저/쇼카쿠/즈이카쿠/랭글리/코망단 테스트/존스턴 중 기함을 포함한 3척 이상 + 자유함 / 보스 S승: 2-5, 3-5, 4-5 각 2회",
+      "rewards": {
+        "resources": [
+          0,
+          0,
+          2026,
+          1225
+        ],
+        "other": [
+          {
+            "choices": [
+              {
+                "category": "inventory",
+                "id": 100,
+                "amount": 2
+              },
+              {
+                "category": "inventory",
+                "id": 104,
+                "amount": 2
+              },
+              {
+                "category": "inventory",
+                "id": 3,
+                "amount": 30
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "category": "inventory",
+                "id": 2,
+                "amount": 55
+              },
+              {
+                "category": "inventory",
+                "id": 105,
+                "amount": 4
+              },
+              {
+                "category": "inventory",
+                "id": 78,
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      },
+      "source_row": [
+        "【拡張作戦】Xmas機動部隊、縦横無尽！",
+        "「Béarn」「Ranger」「Langley」「翔鶴」「瑞鶴」「Commandant Teste」「Johnston」を旗艦含む<br>3隻以上を配備した艦隊で、沖ノ島沖、北方AL海域、カレー洋リランカ島沖に展開！敵戦力を反復制圧せよ！",
+        "2026/12/18に実装された期間限定任務の1つ。翔鶴や瑞鶴等を編成し、各海域に出撃します。\n目次\n[開く]\n1\n任務情報\n2\n編成例\n2.1\n２－５・４－５\n2.1.1\n並行可能な任務（２－５）\n2.1.2\n並行可能な任務（４－５）\n2.2\n３－５\n2.2.1\n並行可能な任務\n3\nまとめ\n任務情報\nBéarn, Ranger, 翔鶴, 瑞鶴, Langley, Commandant Teste, Johnstonのうち\n旗艦を含む3隻以上\nを編成し\n2-5, 3-5, 4-5で S?勝利×2回\n報酬は\n鋼材2026ボーキ1225, 選択報酬に\n海外艦最新技術\n2 or\n工廠資源\n2 or\n開発資材\n30\n高速建造材\n55 or\n格納庫増設\n4 or\n戦闘詳報\n2\n前提に\n冬季大演習\nあり。\n必要なものを選択してください。\n・\n工廠資源\n2個は400円相当\n・\n開発資材\n30個は1350円相当\n必要なものを選択してください。\n・\n高速建造材\n55個は2750円相当\n編成例\n２－５・４－５\n正空1軽空1軽巡1駆逐3(\n高速統一\n)\n2-5:【CEIO】(C:通常 E:通常 O:ボス)\n4-5:【ADHT/CDHT】(D:潜水 H:通常 T:ボス)\n※任務指定艦にLangley(\n旗艦\n), 翔鶴, Johnstonを採用\n※2-5は要索敵。33式分岐点係数1で索敵値34以上必要。\n制空シミュ：\nhttps://kc.noro6.net/d/d9MTTP\n●4-5ボスマスで航空優勢を取るため、制空値230以上を目安に調整してください。(画像で243)\n●好みで\n対空カットイン\nを採用してください。\n●4-5のDマス対策に、\n対潜先制爆雷攻撃\nを採用してください。\n●画像は2-5と4-5で装備を共用しています。\n駆逐艦の装備を入れ替える場合、2-5は高角砲、4-5は港湾棲姫対策に対地装備を優先しましょう。\n２－５別案（Langleyなし）\n正空1軽巡1駆逐3水母1【CEIO】(C:通常 E:通常 O:ボス)\n翔鶴(\n旗艦\n), Commandant Teste(\n高速\n化), 軽巡1, Johnston, 駆逐2(\n高速統一\n)\nCommandant Testeも用意できない場合は正空2にして渦潮ルートになりそう。\n並行可能な任務（２－５）\n任務名\n周期\n補足\n南西諸島海域の制海権を握れ！\nデイリー\n南西海域B勝利以上×5回\n並行可能な任務（４－５）\n任務名\n周期\n補足\n敵東方艦隊を撃滅せよ！\nウィークリー\n西方海域B勝利以上×12回\n発令！「西方海域作戦」\nクォータリー\nS勝利×1回\n３－５\n正空2軽空1航巡1雷巡1潜水1【BDHK】(B:通常 D:通常 H:通常 K:ボス)\n※任務指定艦にLangley(\n旗艦\n), 翔鶴, 瑞鶴を採用\n※要索敵。33式分岐点係数4で索敵値40以上必要。\n制空シミュ：\nhttps://kc.noro6.net/d/43kMGv\n●Hマスで航空優勢を取るため、制空値420程度を目安に調整してください。(画像で437)\n●\n対空カットイン\nを採用してください。\n北方棲姫の攻撃を潜水艦で吸収する例。\nLeonardoは装甲が高く比較的壊れにくいです。\n並行可能な任務\n任務名\n周期\n補足\n敵北方艦隊主力を撃滅せよ！\nウィークリー\n3-3～3-5でB勝利以上×5回\nまとめ\n普段EO海域クリアしない方もEOやるついでとかでやってみるといいかも。\n【2026/12/18】Xmas任務・時津風改二・他改装4隻\n【2026/12/18】メンテナンス・アップデートまとめ\n【Xmas限定】Xmas健康偵察隊、抜錨です！\n【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！\n【拡張作戦】Xmas哨戒隊、警戒を厳に！\n冬季大演習\n【拡張作戦】Xmas機動部隊、縦横無尽！\n改装駆逐艦「時津風改二」、前線展開せよ！"
+      ],
+      "source_sha256": "2a96ee19892a55b3f56ae95fac6652f246d61fbd0ed79fc370fa69532211d995",
+      "source_url": "https://zekamashi.net/kancolle-kouryaku/2026xmas-kidoubutai/",
+      "source_tracker": {
+        "QuestId": 965,
+        "Tasks": [
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 2,
+              "InfoId": 5,
+              "Display": "2-5"
+            },
+            "Rank": 6,
+            "Count": 2
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 3,
+              "InfoId": 5,
+              "Display": "3-5"
+            },
+            "Rank": 6,
+            "Count": 2
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 4,
+              "InfoId": 5,
+              "Display": "4-5"
+            },
+            "Rank": 6,
+            "Count": 2
+          }
+        ],
+        "Conditions": {
+          "Definitions": [
+            {
+              "Name": "A",
+              "Condition": {
+                "type": 0,
+                "Operator": 1,
+                "Conditions": [
+                  {
+                    "type": 3,
+                    "Id": 1055,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 931,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 925,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 110,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 111,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 491,
+                    "Remodel": 0
+                  },
+                  {
+                    "type": 3,
+                    "Id": 562,
+                    "Remodel": 0
+                  }
+                ]
+              }
+            }
+          ],
+          "Condition": {
+            "type": 0,
+            "Operator": 0,
+            "Conditions": [
+              {
+                "type": 7,
+                "Count": 3,
+                "Operator": 0,
+                "Condition": {
+                  "type": 2,
+                  "Reference": "A"
+                }
+              },
+              {
+                "type": 6,
+                "Positions": [
+                  1
+                ],
+                "Condition": {
+                  "type": 2,
+                  "Reference": "A"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "source_html_sha256": "e435c816fdeb27ea480b1eb4d3d66a06ce0a2009f1ac7e0c1ffbe3024ce5005a"
+    },
+    {
+      "wiki_id": "B219",
+      "game_api_id": 1054,
+      "storage_key": "december:B219",
+      "name_jp": "改装駆逐艦「時津風改二」、前線展開せよ！",
+      "name_ko": "개장 구축함 「토키츠카제 개2」, 전선 전개하라!",
+      "aliases": [
+        "B219"
+      ],
+      "category": "sortie",
+      "frequency": "onetime",
+      "limited": false,
+      "release_date": "2026-12-18",
+      "unavailable": false,
+      "unverified": false,
+      "prereqs_unverified": true,
+      "prerequisite_incomplete": true,
+      "prerequisite_codes": [],
+      "requirements": {
+        "category": "sortie",
+        "map": [
+          "1-4",
+          "2-5",
+          "5-3",
+          "5-4",
+          "7-4"
+        ],
+        "boss": true,
+        "result": "S",
+        "times": 1,
+        "comp": [
+          {
+            "ship_id": [
+              980
+            ],
+            "amount": 1,
+            "position": 1
+          },
+          {
+            "ship_id": [
+              951,
+              656
+            ],
+            "amount": 1,
+            "position": 2
+          }
+        ]
+      },
+      "requirements_ko": [
+        "기함 토키츠카제 개2 + 2번함 아마츠카제 개2 또는 유키카제 개2 + 자유함",
+        "보스 S승: 1-4, 2-5, 5-3, 5-4, 7-4 각 1회"
+      ],
+      "description": "기함 토키츠카제 개2 + 2번함 아마츠카제 개2 또는 유키카제 개2 + 자유함 / 보스 S승: 1-4, 2-5, 5-3, 5-4, 7-4 각 1회",
+      "rewards": {
+        "resources": [
+          1943,
+          0,
+          2026,
+          0
+        ],
+        "other": [
+          {
+            "choices": [
+              {
+                "category": "inventory",
+                "id": 4,
+                "amount": 13
+              },
+              {
+                "category": "inventory",
+                "id": 57,
+                "amount": 3
+              },
+              {
+                "category": "equipment",
+                "id": 27,
+                "amount": 2,
+                "stars": 7
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "category": "equipment",
+                "id": 266,
+                "amount": 2,
+                "stars": 3
+              },
+              {
+                "category": "inventory",
+                "id": 2,
+                "amount": 88
+              },
+              {
+                "category": "equipment",
+                "id": 470,
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "source_row": [
+        "改装駆逐艦「時津風改二」、前線展開せよ！",
+        "旗艦に改装駆逐艦「時津風改二」、随伴二番艦に「天津風改二」または「雪風改二」を配備！同艦隊で<br>南西諸島防衛線、沖ノ島沖、サブ島沖海域、サーモン海域、昭南本土航路に展開！敵艦隊を撃滅せよ！",
+        "2026/12/18に実装された任務の1つ。時津風改二を旗艦に、天津風改二か雪風改二を2番艦に編成し、各海域に出撃します。\n目次\n[開く]\n1\n任務情報\n2\n編成例\n2.1\n１－４・２－５\n2.1.1\n並行可能な任務（１－４）\n2.1.2\n並行可能な任務（２－５）\n2.2\n５－３・５－４\n2.2.1\n並行可能な任務（５－３）\n2.2.2\n並行可能な任務（５－４）\n2.3\n７－４\n2.3.1\n基地航空隊\n3\nまとめ\n任務情報\n旗艦\n時津風改二、\n2番艦\n天津風改二or雪風改二を編成した艦隊で\n1-4、2-5、5-3、5-4、7-4で各S勝利×1回\n報酬は\n燃料1943鋼材2026, 選択報酬に\n改修資材\n13 or\n勲章\n3 or 13号対空電探☆7×2\n12.7cm連装砲C型改二☆3×2 or\n高速建造材\n88 or 12.7cm連装砲C型改三\nあり。\n前提任務不明。\n必要なものを選択してください。\n・\n改修資材\n13個は910円相当\n必要なものを選択してください。\n●12.7cm連装砲C型改三は、陽炎型等で高火力な装備ボーナスのつく主砲です。\n☆5まで上げれば十分実用的な性能をしています。後半改修には12.7cm連装砲C型改二が必要。\n12.7cm連装砲C型改二の更新で入手可能な他、選択報酬もあります。\n後続に12.7cm連装砲C型改三Hがあり、これは特に時雨で優秀な火力主砲になります。\n●12.7cm連装砲C型改二は、主に素材や更新元としての価値が高い主砲です。\n同日実装の嵐改襲への改装にも、12.7cm連装砲C型改二☆4×2を必要とします。\n【\n北方海域警備を実施せよ！\n】(クォータリー)や、満潮牧場(Lv77)等で入手可能です。\n●\n高速建造材\n88個は4400円相当\n編成例\n１－４・２－５\n正空1軽空1軽巡1駆逐3(2-5は\n高速統一\n)\n1-4:道中ランダム、Jマスで逸れる場合あり\n2-5:【CEIO】(C:通常 E:通常 O:ボス)\n※2-5は要索敵。33式分岐点係数1で索敵値34以上必要。\n※任務条件に時津風改二(\n旗艦\n), 雪風改二(\n2番艦\n)を採用。\n制空シミュ：\nhttps://kc.noro6.net/d/o0mYYe\n●2-5で制空権を確保するため、制空値90以上を目安に調整してください。(画像で120)\n●1-4でボス固定にする場合、軽巡を駆逐艦に変更してください。\n●好みで\n対空カットイン\nを採用してください。\n並行可能な任務（１－４）\n任務名\n周期\n補足\n兵站線確保！海上警備を強化実施せよ！\nマンスリー\nS勝利×1回\n空母戦力の投入による兵站線戦闘哨戒\nクォータリー\nS勝利×1回\n南西諸島方面「海上警備行動」発令！\nクォータリー\nS勝利×1回\n並行可能な任務（２－５）\n任務名\n周期\n補足\n南西諸島海域の制海権を握れ！\nデイリー\n南西海域B勝利以上×5回\n５－３・５－４\n航巡2軽巡1駆逐3\n5-3:【DGIOKHEQ】(I:夜戦 K:夜戦 Q:ボス)\n5-4:【BEHIJMP】(E:通常 H:夜戦 J:夜戦 P:ボス)\n※5-4は要索敵。33式分岐点係数2で索敵値45以上必要。\n※任務条件に時津風改二(\n旗艦\n), 雪風改二(\n2番艦\n)を採用。\n制空シミュ：\nhttps://kc.noro6.net/d/Nfv1Ge\n●両海域のボスマスで航空優勢を取るため、\n制空値150程度を目安に調整してください。(画像で150)\n●道中の夜戦対策に、夜間瑞雲や照明弾を採用しましょう。\n並行可能な任務（５－３）\n任務名\n周期\n補足\n新編成「三川艦隊」、鉄底海峡に突入せよ！\nクォータリー\nS勝利×1回\n随伴4隻を鳥海, 衣笠, 古鷹, 夕張に変更\n並行可能な任務（５－４）\n任務名\n周期\n補足\n精鋭「三一駆」、鉄底海域に突入せよ！\nクォータリー\nS勝利×2回\n航巡1軽巡1駆逐4に変更し、長波改二, 朝霜を採用\n新編成「三川艦隊」、鉄底海峡に突入せよ！\nクォータリー\nS勝利×1回\n随伴4隻を鳥海, 衣笠, 古鷹, 夕張に変更\n７－４\n航戦1軽空1雷巡1駆逐3【ABEJLP】(B:対潜 E:空襲 J:混合 L:混合 P:ボス)\n陣形例:単横陣→輪形陣→梯形陣→梯形陣→単縦/複縦/梯形\n※要索敵。33式分岐点係数4で索敵値37以上必要。\n※任務条件に時津風改二(\n旗艦\n), 雪風改二(\n2番艦\n)を採用。\n制空シミュ：\nhttps://kc.noro6.net/d/VACqLk\n●Eマス拮抗に、制空値145以上を目安に調整してください。(画像で161)\n・ゲージ削り中想定です。制空値が多少足りず、Eマスで劣勢になっても問題ありません。\n・ボスマスのT不利対策に彩雲を採用しています。\n●\n対潜先制爆雷攻撃\nを採用してください。\n・可能であれば対潜2スロ以上の艦を3隻以上採用したいです。\n記事例ではボスマスは単縦陣を想定。東海をボスに出さない場合等は、複縦陣を検討してください。\n●好みで\n対空カットイン\nを採用してください。\n基地航空隊\n制空シミュ：\nhttps://kc.noro6.net/d/VACqLk\n戦闘行動半径　E(空襲)マス【5】 P(ボス)マス【2】\n1部隊目:P(ボス)マスに集中 (Eマス/Pマスに分散等)\n機数を削った戦闘機のみを採用し、E/Pに分散する例もあります。\nまとめ\nお疲れ様でした。\n【2026/12/18】Xmas任務・時津風改二・他改装4隻\n【2026/12/18】メンテナンス・アップデートまとめ\n【Xmas限定】Xmas健康偵察隊、抜錨です！\n【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！\n【拡張作戦】Xmas哨戒隊、警戒を厳に！\n冬季大演習\n【拡張作戦】Xmas機動部隊、縦横無尽！\n改装駆逐艦「時津風改二」、前線展開せよ！"
+      ],
+      "source_sha256": "5f5c3aedc10e850d69d202bcbd1df20ec52a8fde424f2c0776111a0ca734dce0",
+      "source_url": "https://zekamashi.net/kancolle-kouryaku/tokitukaze-kaini/",
+      "source_tracker": {
+        "QuestId": 1054,
+        "Tasks": [
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 1,
+              "InfoId": 4,
+              "Display": "1-4"
+            },
+            "Rank": 6,
+            "Count": 1
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 2,
+              "InfoId": 5,
+              "Display": "2-5"
+            },
+            "Rank": 6,
+            "Count": 1
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 7,
+              "InfoId": 4,
+              "Display": "7-4"
+            },
+            "Rank": 6,
+            "Count": 1
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 5,
+              "InfoId": 3,
+              "Display": "5-3"
+            },
+            "Rank": 6,
+            "Count": 1
+          },
+          {
+            "type": 1,
+            "Map": {
+              "AreaId": 5,
+              "InfoId": 4,
+              "Display": "5-4"
+            },
+            "Rank": 6,
+            "Count": 1
+          }
+        ],
+        "Conditions": {
+          "Definitions": [],
+          "Condition": {
+            "type": 0,
+            "Operator": 0,
+            "Conditions": [
+              {
+                "type": 6,
+                "Positions": [
+                  1
+                ],
+                "Condition": {
+                  "type": 3,
+                  "Id": 980,
+                  "Remodel": 1
+                }
+              },
+              {
+                "type": 6,
+                "Positions": [
+                  2
+                ],
+                "Condition": {
+                  "type": 0,
+                  "Operator": 1,
+                  "Conditions": [
+                    {
+                      "type": 3,
+                      "Id": 951,
+                      "Remodel": 1
+                    },
+                    {
+                      "type": 3,
+                      "Id": 656,
+                      "Remodel": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "source_html_sha256": "81c21c36f64b5c3583aea3f3ad65421948c70a252360456c96ab1a3ad5197876"
+    },
+    {
+      "wiki_id": "Cs2",
+      "game_api_id": 314,
+      "name_jp": "冬季大演習",
+      "name_ko": "동계 대연습",
+      "aliases": [
+        "Cs2"
+      ],
+      "category": "exercise",
+      "frequency": "seasonal",
+      "limited": true,
+      "release_date": "2026-12-18",
+      "unavailable": false,
+      "unverified": false,
+      "prereqs_unverified": false,
+      "prerequisite_incomplete": false,
+      "prerequisite_codes": [
+        "Cd1"
+      ],
+      "requirements": {
+        "category": "exercise",
+        "daily": true,
+        "result": "B",
+        "times": 8
+      },
+      "requirements_ko": [
+        "오늘 중 연습 B승 이상 8회 (일일 집계: 05시~다음 날 05시)"
+      ],
+      "description": "오늘 중 연습 B승 이상 8회 (일일 집계: 05시~다음 날 05시)",
+      "rewards": {
+        "resources": [
+          300,
+          1000,
+          0,
+          0
+        ],
+        "other": [
+          {
+            "category": "inventory",
+            "id": 1,
+            "amount": 3
+          },
+          {
+            "category": "inventory",
+            "id": 54,
+            "amount": 1
+          }
+        ]
+      },
+      "source_row": [
+        "冬季大演習",
+        "冬季大演習：冬の一日中に「演習」で8回以上「勝利」をおさめ、艦隊のさらなる練度に努めよ！",
+        "2026/12/18に更新された任務の一つ。年に1回の美味しい任務です。積極的にこなしていきましょう。\n更新履歴\n(2020/01/14 1年ぶりに実装されたので更新)\n(2021/01/13 1年ぶりに実装されたので更新)\n(2021/12/10 更新)\n(2022/12/06 更新)\n(2023/11/29 更新)\n(2024/12/03 更新)\n(2025/12/19 更新)\n(2026/12/19 更新)\n目次\n[開く]\n1\n任務情報\n2\nまとめ\n任務情報\n任務を受けた状態で、1日のうちに演習で8回以上勝利\n報酬は\n燃料300弾薬1000, 高速修復材3, 給糧艦「間宮」\n前提に\n「演習」で練度向上！\nあり。\n後続に\n【拡張作戦】Xmas機動部隊、縦横無尽！\nあり。\n朝5時から翌朝5時までに演習で8勝すればOKです。\n演習相手は午前3時と午後3時に更新されます。\n朝5時～午後3時に5戦、午後3時～翌午前3時に5戦\nできるので、\nこの10戦で8勝を目指しましょう。\n勝利数が足りなければ、翌午前3時～5時にもう5戦できます。\n「演習」で練度向上！（デイリー3回演習/勝敗問わず）\n「演習」で他提督を圧倒せよ！（上記達成後に5勝/デイリー）\n大規模演習（ウィークリー20勝）\nこれらの演習任務も忘れずに受けておきましょう。\nまとめ\n「春季大演習」「夏季大演習」「秋季大演習」と同じく、季節限定の演習任務です。\n給糧艦「間宮」がもらえるので、忘れずに終わらせておきましょう。\n【2026/12/18】Xmas任務・時津風改二・他改装4隻\n【2026/12/18】メンテナンス・アップデートまとめ\n【Xmas限定】Xmas健康偵察隊、抜錨です！\n【Xmas限定】聖夜の巡洋戦隊、南西諸島へ！\n【拡張作戦】Xmas哨戒隊、警戒を厳に！\n冬季大演習\n【拡張作戦】Xmas機動部隊、縦横無尽！\n改装駆逐艦「時津風改二」、前線展開せよ！"
+      ],
+      "source_sha256": "4317ae3db3a0aa7c532f185da4ee9a1e6fe29ab68d3793e589c1f61cc7a5217c",
+      "source_url": "https://zekamashi.net/kancolle-kouryaku/touki-ensyuu/",
+      "source_tracker": {
+        "QuestId": 314,
+        "Tasks": [
+          {
+            "type": 6,
+            "Rank": 4,
+            "Count": 8
+          }
+        ],
+        "Conditions": {
+          "Definitions": []
+        }
+      },
+      "source_html_sha256": "beb6d7e435367971aa02d4cf61f162ff82012056b57472b8f1697beec93db89a"
+    }
+  ]
+}

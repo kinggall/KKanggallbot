@@ -20,6 +20,10 @@ class NewQuestTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.catalog = quests.QuestCatalog(ROOT)
+        # Historical October condition/search fixtures remain independently active.
+        for row in cls.catalog.items.values():
+            if row.get('release_date') == '2026-10-14':
+                row['unavailable'] = False
         cls.update = json.loads((ROOT/'data/quest_wiki_updates.json').read_text(encoding='utf-8'))
 
     def test_all_twelve_and_compact_codes(self):
@@ -61,10 +65,10 @@ class NewQuestTests(unittest.TestCase):
     def test_new_list_changes_to_latest_maintenance(self):
         from copy import deepcopy
         future = deepcopy(self.update['quests'][0])
-        future.update(release_date='2026-12-01', wiki_id='2612 B1', name_ko='다음 점검 임무')
+        future.update(release_date='2027-01-01', wiki_id='2612 B1', name_ko='다음 점검 임무')
         with patch.object(self.catalog, 'items', {**self.catalog.items, 'future':future}):
             text = self.catalog.new_quests_reply()
-            self.assertIn('2026-12-01 점검 신규 임무 (1개)', text)
+            self.assertIn('2027-01-01 점검 신규 임무 (1개)', text)
             self.assertIn('2612 B1', text)
             self.assertNotIn('2610 B1', text)
         with patch.object(self.catalog, 'items', {}):
@@ -125,7 +129,7 @@ class NewQuestTests(unittest.TestCase):
                 self.assertIn(key, self.catalog.after[str(before)])
 
     def test_overlay_idempotent_and_no_fake_api_ids(self):
-        data = self.catalog.data
+        data = quests.QuestCatalog(ROOT).data
         self.assertEqual(apply_updates(data, ROOT), data)
         self.assertEqual(self.catalog.by_code['2610b1'], '984')
 
@@ -159,7 +163,7 @@ class NewQuestTests(unittest.TestCase):
                     'msg':'!임무 '+query,'json':{'chat_id':'new-quest-room'}})
                 self.assertEqual(response.status_code, 200)
                 post.assert_called_once()
-                self.assertEqual(post.call_args.kwargs['json']['data'], self.catalog.reply(query))
+                self.assertEqual(post.call_args.kwargs['json']['data'], quests.catalog().reply(query))
 
     def test_actual_guide_webhook_with_cached_fleet(self):
         import bot
@@ -189,10 +193,8 @@ class NewQuestTests(unittest.TestCase):
                 patch.object(collect_zekamashi, 'Fetcher', side_effect=AssertionError('No network')), \
                 redirect_stdout(output):
             collect_zekamashi.main()
-        self.assertIn('Targets: 21', output.getvalue())
-        for row in self.update['quests']:
-            self.assertIn(row['name_jp'], output.getvalue())
-        for code in ('2611 Cw1', '2611 Cw2', '2611 F1'):
+        self.assertIn('Targets: 8', output.getvalue())
+        for code in ('2612 B1', '2612 B2', '2612 B3', '2612 B4', 'B219', 'Cs2'):
             self.assertIn(code + ':', output.getvalue())
 
     def test_repair_scope_includes_factory_and_exercise(self):
@@ -201,9 +203,9 @@ class NewQuestTests(unittest.TestCase):
                 patch.object(collect_zekamashi,'Fetcher',side_effect=AssertionError('No network')), \
                 redirect_stdout(output):
             collect_zekamashi.main()
-        self.assertIn('Targets: 299',output.getvalue())
-        self.assertIn('2610 Fm1:',output.getvalue())
-        self.assertIn('2610 Cw1:',output.getvalue())
+        self.assertIn('Targets: 286',output.getvalue())
+        self.assertIn('F144:',output.getvalue())
+        self.assertIn('Cs2:',output.getvalue())
 
     def test_guide_compact_and_spaced_codes_use_same_cache(self):
         for row in self.update['quests']:

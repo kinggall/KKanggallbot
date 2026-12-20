@@ -7,7 +7,7 @@
   },
   "note": "Only verified slot-matching improvement stars and CSV unknown-slot completions. CSV known items and explicit empty slots remain authoritative.",
   "counts": {
-    "star_slots": 74,
+    "star_slots": 82,
     "completed_unknown_slots": 49,
     "unresolved_unknown_slots": []
   },
@@ -748,6 +748,32 @@
         "equipment_id": 146,
         "stars": 0
       }
+    },
+    "980": {
+      "1": {
+        "csv": "12.7cm連装砲C型改二",
+        "equipment_id": 266,
+        "stars": 7
+      },
+      "2": {
+        "csv": "61cm四連装(酸素)魚雷",
+        "equipment_id": 15,
+        "stars": 7
+      },
+      "3": {
+        "csv": "13号対空電探",
+        "equipment_id": 27,
+        "stars": 7
+      }
     }
-  }
+  },
+  "additional_sources": [
+    {
+      "source": "data/ship_additions_20261218.json",
+      "ship_ids": [
+        980
+      ],
+      "wiki_sha256": "04dd666045e4cfaafdcc672a30ad1e1e69fbca4e0bb3607d452b969b398b4717"
+    }
+  ]
 }

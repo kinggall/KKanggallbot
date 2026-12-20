@@ -9,7 +9,7 @@ DATA = Path(__file__).parent / 'data/saury_drops.json'
 def format_reply(data=None):
     if data is None:
         data = json.loads(DATA.read_text(encoding='utf-8'))
-    lines = ['[꽁치 드랍 확률]' + '\u200b' * 4000]
+    lines = ['[꽁치 드랍 확률]\n※ 2026년 꽁치 축제는 12월 18일 종료되었습니다. 아래는 과거 참고 자료입니다.' + '\u200b' * 4000]
     last = None
     last_world = None
     for row in sorted(data['rows'], key=lambda r: (*map(int, r['map'].split('-')), r['node'])):

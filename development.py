@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 
+import development_updates
 import equipment_lookup
 
 
@@ -176,7 +177,7 @@ def translated_ship_name(name, translations):
 def remodel_suffix(suffix):
     suffix = equipment_lookup.display_name(suffix)
     for jp, ko in (("甲", "갑"), ("乙", "을"), ("丙", "병"), ("丁", "정"), ("戊", "무"),
-                   ("特", "특"), ("護", "호"), ("重", "중"), ("補", "보"), ("航", "항"), ("六", "6")):
+                   ("特", "특"), ("護", "호"), ("重", "중"), ("補", "보"), ("航", "항"), ("六", "6"), ("偵", "정"), ("哨", "초"), ("襲", "습")):
         suffix = suffix.replace(jp, ko)
     return suffix
 
@@ -337,6 +338,9 @@ class DevelopmentCatalog:
             lines.extend(f"· {translated_ship_name(ships[i]['艦名'], translations)} (#{i})" for i in hits[:10])
             lines.append(f"예: !레시피 #{hits[0]} {'/'.join(map(str, resources))}")
             return "\n".join(lines)
+        notice = development_updates.secretary_reply(self.root, self.ship_pools()[2][str(hits[0])])
+        if notice:
+            return notice
         pool = self.secretary_pool(hits[0])
         if pool is None:
             return "해당 함선의 개발 그룹을 찾지 못했습니다."
@@ -399,6 +403,9 @@ class DevelopmentCatalog:
             # Keep equipment lookup's aliases, candidate limits and ID behavior.
             return equipment.reply(query).replace("!장비", "!개발")
         item_id = matches[0]
+        notice = development_updates.item_reply(self.root, item_id, equipment.items[item_id]['name'])
+        if notice:
+            return notice
         recipes = self.recipes(item_id)
         name = equipment.items[item_id]["name"]
         if not recipes:

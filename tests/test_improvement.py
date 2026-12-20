@@ -31,8 +31,8 @@ class ImprovementTests(unittest.TestCase):
 
     def test_source_snapshot_matches_pinned_original(self):
         self.assertEqual(hashlib.sha256((ROOT / "data/equipment_upgrades.json").read_bytes()).hexdigest(),
-                         "927210efa30abcb2d00030659c0be2ee529ccbaa4817332545313abb9a484af3")
-        self.assertEqual(len(self.catalog.upgrades), 385)
+                         "18ef65d5f1d6dc3241ac8f107957a4fdaedba28f3a5bc053e99f6d79e2bc6ba2")
+        self.assertEqual(len(self.catalog.upgrades), 393)
 
     def test_extra_costs_use_target_level_and_add_to_existing_materials(self):
         costs = deepcopy(self.catalog.upgrades[1]["improvement"][0]["costs"])
@@ -142,7 +142,7 @@ class ImprovementTests(unittest.TestCase):
                 for h in route["helpers"]:
                     self.assertTrue(set(h["ship_ids"]) <= known_ships)
                     self.assertTrue(set(h["days"]) <= set(DAY_ORDER))
-        self.assertEqual(route_count, 417)
+        self.assertEqual(route_count, 427)
         for item_id in c.equipment.items:
             reply = self.bot.build_improvement_reply(f"#{item_id}")
             self.assertTrue(reply.startswith(c.item_name(item_id)))

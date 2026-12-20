@@ -114,3 +114,8 @@ python -m unittest discover -s tests -p 'test_recipe.py'
 사용법: !레시피 [함선명] [연/탄/강/보]
 ex) !레시피 후부키 10/30/20/10
 ```
+
+
+## 2026-12-20 갱신
+
+공식 잠수함 개발 변경은 반영하되 공개 확률 원본 미갱신 항목은 과거 수치표를 제공하지 않습니다. 세부 근거와 남은 확인은 [DECEMBER_MAINTENANCE.md](DECEMBER_MAINTENANCE.md)를 참고하세요.

@@ -142,7 +142,7 @@ Bw5 + B98'''
         self.assertEqual(self.catalog.search_keys("다몬마루"), self.catalog.search_keys("히류"))
         self.assertEqual(self.catalog.search_keys("시마키요 히데"), self.catalog.search_keys("키요히데"))
         self.assertEqual(self.catalog.search_keys("구리다 타케오"), self.catalog.search_keys("쿠리다"))
-        self.assertIn("검색 결과 41개", self.catalog.reply("니시무라"))
+        self.assertIn("검색 결과 42개", self.catalog.reply("니시무라"))
         self.assertIn("앞의 30개만 표시합니다", self.catalog.reply("니시무라"))
 
     def test_graph_has_no_cycles_and_all_ids_have_external_codes(self):
@@ -164,7 +164,7 @@ Bw5 + B98'''
 
     def test_every_quest_renders_offline_and_external_code_returns_same_record(self):
         with patch.object(requests, "get", side_effect=AssertionError("Quest lookup must stay offline")):
-            self.assertEqual(len(self.catalog.items), 687)
+            self.assertEqual(len(self.catalog.items), 692)
             for key, row in self.catalog.items.items():
                 with self.subTest(code=row["wiki_id"]):
                     result = self.catalog.reply(row["wiki_id"].lower())
@@ -172,7 +172,7 @@ Bw5 + B98'''
                     self.assertTrue(result.startswith(row["wiki_id"] + ": "))
                     for heading in ("[임무 내용]", "[보상]"):
                         self.assertEqual(result.count(heading), 1)
-                    self.assertEqual(result.count("[선행임무]"), bool(row["prereqs"]))
+                    self.assertEqual(result.count("[선행임무]"), bool(row["prereqs"] or row.get("prerequisite_incomplete")))
                     self.assertEqual(result.count("[후속임무]"), bool(self.catalog.after[key]))
                     self.assertEqual(quests.UNVERIFIED in result, bool(row["unverified"]))
                     self.assertEqual("[선행임무](검증중)" in result,

@@ -1053,6 +1053,9 @@ def ship_stage(ship):
     remodel_tokens = (
         ("改二偵", "개2정"),
         ("改偵", "개정"),
+        ("改補", "개보"),
+        ("改襲", "개습"),
+        ("改哨", "개초"),
         ("改三護", "개3호"),
         ("航改二", "개2항"),
         ("改二特", "개2특"),
@@ -2004,5 +2007,7 @@ def home():
 if __name__ == "__main__":
     import quiz_finale
     quiz_finale.start_worker(ship_quiz.service, IRIS_REPLY_URL)
+    import maintenance_review
+    maintenance_review.start_worker()
     KANLOG_DROPS.start()
     app.run(host="0.0.0.0", port=5000)

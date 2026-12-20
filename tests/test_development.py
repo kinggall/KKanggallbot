@@ -83,6 +83,10 @@ class DevelopmentTests(unittest.TestCase):
                                         zip(recipe.resources, self.catalog.equipment[item_id])))
                     self.assertTrue(all(10 <= r <= 999 for r in recipe.resources))
             reply = self.reply(f"#{item_id}")
+            if reply.startswith('[개발 변경'):
+                self.assertIn('최신 수치 확인 중', reply)
+                self.assertNotIn('[최적]', reply)
+                continue
             self.assertEqual(reply.count("[최적]"), 1)
             self.assertLessEqual(reply.count("[범용]"), 1)
             self.assertNotIn("其它", reply)

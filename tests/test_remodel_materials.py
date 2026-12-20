@@ -32,7 +32,7 @@ class RemodelMaterialsTests(unittest.TestCase):
                                     (source | {'改装設計図':'1'},target)):
             with self.subTest(changed=changed.get('改装Lv'),destination=destination is None):
                 self.assertNotIn('요구 장비',materials.material_text(changed,destination))
-        self.assertEqual(len(materials.supplement_reference()),563)
+        self.assertEqual(len(materials.supplement_reference()),568)
 
     def test_all_convert_routes_match_csv_and_render(self):
         with (Path(__file__).resolve().parents[1] / "ships.csv").open(encoding="cp932") as file:
@@ -90,7 +90,7 @@ class RemodelMaterialsTests(unittest.TestCase):
             self.assertEqual(str(route['ammo']),source['改装弾薬'])
             self.assertEqual(str(route['steel']),source['改装鋼材'])
             self.assertIsNotNone(materials.supplementary_text(source,target))
-        self.assertEqual(source_count,563)
+        self.assertEqual(source_count,568)
 
     def test_missing_development_costs_and_unknowns_are_not_zero(self):
         import bot

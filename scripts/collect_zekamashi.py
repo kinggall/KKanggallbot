@@ -267,7 +267,7 @@ def main():
     quests = apply_updates(json.loads((ROOT / 'data/quests.json').read_text(encoding='utf-8')), ROOT)['quests']
     targets = [q for q in quests.values() if (q.get('category') == 'sortie' or ((args.new or args.repair) and q.get('source_row')))
                and not q.get('unavailable') and q.get('frequency') in
-               {'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'annual'}]
+               {'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'annual', 'seasonal', 'event'}]
     if args.new:
         targets = [q for q in targets if q.get('source_row')]
     if args.codes:
