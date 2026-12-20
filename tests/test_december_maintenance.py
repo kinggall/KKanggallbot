@@ -72,10 +72,29 @@ class DecemberTests(unittest.TestCase):
         self.assertIn('종료)',self.catalog.reply('2611B1'))
         self.assertNotIn('종료)',self.catalog.reply('F144'))
         self.assertIn('2612 B4 |',self.catalog.reward_reply('전투상보'))
+        # A downloaded, identity-checked cache must supply fleet images, not
+        # the former text-only December shortcut. Keep the fixture offline.
+        from scripts.collect_zekamashi import write_json
         for code in ('2612B1','2612B2','2612B3','2612B4','B219'):
-            text,images=guide_lookup.build_preview(code)
-            self.assertIn('출처: https://zekamashi.net/',text)
-            self.assertEqual(images,[])
+            quest=self.catalog.items[self.catalog.by_code[code.casefold()]]
+            with tempfile.TemporaryDirectory() as tmp:
+                folder=Path(tmp)/quest['wiki_id'].replace(' ','_')
+                folder.mkdir()
+                image=folder/'fleet.jpg';image.write_bytes(b'local fixture')
+                area=guide_lookup.sortie_maps(quest['requirements'])[0]
+                url='https://zekamashi.net/kancolle-kouryaku/reviewed/'
+                picture='https://zekamashi.net/wp-content/uploads/fleet.jpg'
+                html=(f"<h1>{quest['name_jp']}</h1><div class='entry-content'>"
+                      f"<h2>編成例</h2><h3>{area}</h3><p><img src='{picture}'></p>"
+                      "<p>軽空1駆逐4【AE】</p><h2>まとめ</h2></div>")
+                (folder/'article.html').write_text(html,encoding='utf-8')
+                write_json(folder/'manifest.json',{'schema_version':2,'code':quest['wiki_id'],
+                    'name_jp':quest['name_jp'],'url':url,'status':'downloaded',
+                    'images':[{'url':picture,'file':'fleet.jpg'}]})
+                text,images=guide_lookup.build_preview(code+' '+area,cache_root=Path(tmp))
+                self.assertEqual(images,[image.resolve()])
+                self.assertNotIn('출처:',text)
+                self.assertNotIn('https://',text)
 
     def test_review_scheduler_waits_and_preserves_runtime_files(self):
         config=json.loads((ROOT/'data/maintenance_review_schedule.json').read_text())

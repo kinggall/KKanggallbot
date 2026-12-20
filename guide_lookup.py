@@ -391,22 +391,6 @@ def build_preview(query, root=ROOT, *, cache_root=None, verify_images=True, diag
     header = f"{code}: {quest['name_ko']}"
     if code in GENERAL_ONLY_QUESTS:
         return unavailable('등록된 임무 공략이 없습니다.')
-    reviewed_path = Path(root) / 'data/quest_december_guides.json'
-    if reviewed_path.exists():
-        try:
-            reviewed = json.loads(reviewed_path.read_text(encoding='utf-8')).get('guides', {}).get(code)
-        except (OSError, ValueError, TypeError):
-            reviewed = None
-        if reviewed and normalized(reviewed['name_jp']) == normalized(quest['name_jp']):
-            selected = [target_map] if target_map else list(reviewed['maps'])
-            if any(area not in reviewed['maps'] for area in selected):
-                return '이 임무에 등록된 공략 해역이 아닙니다.', []
-            lines = [header]
-            for area in selected:
-                fleet, note = reviewed['maps'][area]
-                lines.extend(['', area, fleet, '· ' + note])
-            lines.extend(['', f'상세 조건: !임무 {code}', '출처: ' + reviewed['source_url']])
-            return '\n'.join(lines), []
     folder = (Path(cache_root) if cache_root else Path(root) / 'guide_cache' / 'zekamashi') / re.sub(r'[^A-Za-z0-9_-]', '_', code)
     try:
         record = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
