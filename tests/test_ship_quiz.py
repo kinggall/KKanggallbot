@@ -24,8 +24,15 @@ class QuizTests(unittest.TestCase):
             self.assertEqual(row['speed'],'고속')
             self.assertTrue(row['name'].endswith('개정' if sid == 753 else '개2정'))
             self.assertNotIn('偵',row['name'])
-        self.assertEqual(self.catalog.details[753]['stage'],'개1')
+        self.assertEqual(self.catalog.details[753]['stage'],'개2 이상')
         self.assertEqual(self.catalog.details[750]['stage'],'개2 이상')
+
+    def test_special_remodel_names_use_the_recorded_stage(self):
+        for sid in (753,754,755,756,757):
+            with self.subTest(sid=sid):
+                self.assertEqual(self.catalog.details[sid]['stage'],'개2 이상')
+        self.assertEqual(stage_label({'艦名':'青葉','改装段階':'0'}),'미개장')
+        self.assertEqual(stage_label({'艦名':'青葉改','改装段階':'1'}),'개1')
 
     @classmethod
     def setUpClass(cls):
